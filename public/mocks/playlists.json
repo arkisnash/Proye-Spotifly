@@ -1,8 +1,8 @@
 [
-  {"id": 1, "nombre": "Para estar focus", "usuarioId": 1, "canciones": [1, 3, 15]},
-  {"id": 2, "nombre": "Ambiente nocturno", "usuarioId": 1, "canciones": [2, 11, 14]},
-  {"id": 3, "nombre": "Rock", "usuarioId": 1, "canciones": [5, 6, 9, 12, 13]},
-  {"id": 4, "nombre": "Urbano y Trap", "usuarioId": 1, "canciones": [4, 7, 8, 10, 14]},
-  {"id": 5, "nombre": "Kpop y Tendencias", "usuarioId": 2, "canciones": [7, 10, 11, 15]},
-  {"id": 6, "nombre": "Otros", "usuarioId": 2, "canciones": [1, 5, 6, 9, 12]}
+  {"id": 1, "nombre": "Para estar focus", "descripcion": "Musica para concentrarse", "usuarioId": 2, "cancionIds": [1, 3, 15]},
+  {"id": 2, "nombre": "Ambiente nocturno", "descripcion": "Ambientacion tranquila para amanecerse.", "usuarioId": 2, "cancionIds": [2, 11, 14]},
+  {"id": 3, "nombre": "Rock", "descripcion": "Mezcla de rock español e ingles.", "usuarioId": 2, "cancionIds": [5, 6, 9, 12, 13]},
+  {"id": 4, "nombre": "Urbano y Trap", "descripcion": "Trap y urbano para motivarse dia a dia.", "usuarioId": 2, "cancionIds": [4, 7, 8, 10, 14]},
+  {"id": 5, "nombre": "Kpop y Tendencias", "descripcion": "Kpop y canciones del momento para disfrutar.", "usuarioId": 1, "cancionIds": [7, 10, 11, 15]},
+  {"id": 6, "nombre": "Otros", "descripcion": "Una mezcla de todo un poco.", "usuarioId": 1, "cancionIds": [1, 5, 6, 9, 12]}
 ]

@@ -3,6 +3,12 @@
   cargando: true,
   error: '',
   async init() {
+    await this.cargar();
+  },
+
+  async cargar() {
+    this.cargando = true;
+    this.error = '';
     const id = window.location.hash.split('/')[2];
     const res = await this.$api.canciones.obtener(id);
     if (res.ok) this.cancion = res.data;
@@ -11,9 +17,16 @@
   }
 }">
   <h1 class="text-2xl font-bold text-acento">Detalle de canción</h1>
-  
+
   <p x-show="cargando" class="mt-4 text-texto-2">Cargando canción...</p>
-  <p x-show="error" class="mt-4 text-red-400" x-text="error"></p>
+
+  <div x-show="error" class="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-red-500">
+    <p class="text-sm font-medium" x-text="error"></p>
+    <button type="button" @click="cargar()"
+      class="mt-2 rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600 cursor-pointer">
+      Reintentar
+    </button>
+  </div>
 
   <div x-show="!cargando && cancion" class="mt-6 rounded-2xl border border-borde bg-superficie p-6 shadow-sm space-y-4">
     <div>

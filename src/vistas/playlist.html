@@ -10,6 +10,12 @@
   error: '',
 
   async init() {
+    await this.cargar();
+  },
+
+  async cargar() {
+    this.cargando = true;
+    this.error = '';
     const id = window.location.hash.split('/')[2];
     const [rPl, rCan] = await Promise.all([
       this.$api.playlists.obtener(id),
@@ -82,7 +88,13 @@
   <a href="#/biblioteca" class="text-sm text-acento hover:underline">&larr; Volver a Biblioteca</a>
 
   <p x-show="cargando" class="mt-4 text-texto-2">Cargando playlist...</p>
-  <p x-show="error" class="mt-4 text-red-400" x-text="error"></p>
+  <div x-show="error" class="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-red-500">
+    <p class="text-sm font-medium" x-text="error"></p>
+    <button type="button" @click="cargar()"
+      class="mt-2 rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600 cursor-pointer">
+      Reintentar
+    </button>
+  </div>
 
   <div x-show="!cargando && playlist" class="mt-4">
     <!-- Encabezado de la Playlist -->
@@ -99,8 +111,14 @@
 
           <!-- Edición de nombre y descripción -->
           <form x-show="editando" @submit.prevent="guardarDatos()" class="mt-2 space-y-2">
-            <input type="text" x-model="nombreEdit" required class="w-full rounded-lg border border-campo bg-fondo px-3 py-1.5 text-sm" />
-            <input type="text" x-model="descEdit" class="w-full rounded-lg border border-campo bg-fondo px-3 py-1.5 text-sm" />
+            <div>
+              <label for="edit-pl-nombre" class="sr-only">Nombre de la playlist</label>
+              <input id="edit-pl-nombre" type="text" x-model="nombreEdit" required class="w-full rounded-lg border border-campo bg-fondo px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label for="edit-pl-desc" class="sr-only">Descripción de la playlist</label>
+              <input id="edit-pl-desc" type="text" x-model="descEdit" class="w-full rounded-lg border border-campo bg-fondo px-3 py-1.5 text-sm" />
+            </div>
             <div class="flex gap-2">
               <button type="submit" class="rounded-lg bg-boton px-3 py-1 text-xs font-semibold text-white cursor-pointer">Guardar</button>
               <button type="button" @click="editando = false" class="rounded-lg border border-borde px-3 py-1 text-xs cursor-pointer">Cancelar</button>
@@ -123,7 +141,8 @@
 
       <!-- Selector rápido para agregar canciones del catálogo -->
       <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-borde pt-4">
-        <select x-model="cancionSeleccionada" class="flex-1 min-w-[220px] rounded-lg border border-campo bg-fondo px-3 py-2 text-sm">
+        <label for="playlist-agregar-cancion" class="sr-only">Seleccionar canción para agregar</label>
+        <select id="playlist-agregar-cancion" x-model="cancionSeleccionada" class="flex-1 min-w-[220px] rounded-lg border border-campo bg-fondo px-3 py-2 text-sm">
           <option value="">Selecciona una canción del catálogo para agregar...</option>
           <template x-for="c in cancionesDisponibles" :key="c.id">
             <option :value="c.id" x-text="c.titulo + ' — ' + c.artista"></option>

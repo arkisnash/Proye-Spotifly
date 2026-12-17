@@ -53,7 +53,7 @@
   async agregarAPlaylist(playlist, cancionId) {
     const ids = playlist.cancionIds || [];
     if (ids.includes(cancionId)) {
-      $store.toast.mostrar('La canción ya está en &quot;' + playlist.nombre + '&quot;');
+      $store.toast.mostrar('La canción ya está en ' + playlist.nombre);
       this.menuAbierto = null;
       return;
     }
@@ -62,7 +62,7 @@
     });
     if (res.ok) {
       playlist.cancionIds = res.data.cancionIds;
-      $store.toast.mostrar('Agregada a &quot;' + playlist.nombre + '&quot;');
+      $store.toast.mostrar('Agregada a ' + playlist.nombre);
     }
     this.menuAbierto = null;
   },

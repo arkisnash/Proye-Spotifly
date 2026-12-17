@@ -2,21 +2,42 @@
   nombre: '',
   correo: '',
   clave: '',
+  enviando: false,
   error: '',
+  errores: {},
+
+  validar() {
+    this.errores = {};
+    if (this.nombre.trim().length < 2) {
+      this.errores.nombre = 'El nombre debe tener al menos 2 caracteres.';
+    }
+    if (!this.correo.trim()) {
+      this.errores.correo = 'Ingresa tu correo electrónico.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.correo.trim())) {
+      this.errores.correo = 'Ingresa un correo válido.';
+    }
+    if (this.clave.length < 6) {
+      this.errores.clave = 'La contraseña debe tener al menos 6 caracteres.';
+    }
+    return Object.keys(this.errores).length === 0;
+  },
 
   async registrar() {
     this.error = '';
-    const res = await this.$api.auth.registrar({ 
-      nombre: this.nombre, 
-      correo: this.correo, 
-      clave: this.clave 
+    if (!this.validar()) return;
+    this.enviando = true;
+    const res = await this.$api.auth.registrar({
+      nombre: this.nombre.trim(),
+      correo: this.correo.trim(),
+      clave: this.clave
     });
-    
+    this.enviando = false;
+
     if (res.ok) {
-      // Guardamos la sesión automáticamente y mandamos al inicio
-      this.$store.sesion.usuario = res.data;
+      this.$store.sesion.entrar(res.data);
       window.location.hash = '#/';
     } else {
+      if (res.errores) this.errores = res.errores;
       this.error = res.error || 'Error al registrar la cuenta';
     }
   }
@@ -26,27 +47,34 @@
 
   <p x-show="error" class="mt-4 text-sm text-red-400" x-text="error"></p>
 
-  <form @submit.prevent="registrar()" class="mt-4 space-y-4">
+  <form @submit.prevent="registrar()" novalidate class="mt-4 space-y-4">
     <div>
-      <label class="block text-sm text-texto">Nombre completo</label>
-      <input type="text" x-model="nombre" required placeholder="Tu nombre"
-        class="mt-1 w-full rounded-lg border border-borde bg-superficie px-3 py-2 text-texto" />
+      <label for="reg-nombre" class="block text-sm text-texto">Nombre completo</label>
+      <input id="reg-nombre" type="text" x-model="nombre" @input="delete errores.nombre" required placeholder="Tu nombre"
+        class="mt-1 w-full rounded-lg border bg-superficie px-3 py-2 text-texto"
+        :class="errores.nombre ? 'border-red-500' : 'border-borde'" />
+      <p x-show="errores.nombre" x-text="errores.nombre" class="mt-1 text-xs text-red-500"></p>
     </div>
 
     <div>
-      <label class="block text-sm text-texto">Correo electrónico</label>
-      <input type="email" x-model="correo" required placeholder="correo@ejemplo.com"
-        class="mt-1 w-full rounded-lg border border-borde bg-superficie px-3 py-2 text-texto" />
+      <label for="reg-correo" class="block text-sm text-texto">Correo electrónico</label>
+      <input id="reg-correo" type="email" x-model="correo" @input="delete errores.correo" required placeholder="correo@ejemplo.com"
+        class="mt-1 w-full rounded-lg border bg-superficie px-3 py-2 text-texto"
+        :class="errores.correo ? 'border-red-500' : 'border-borde'" />
+      <p x-show="errores.correo" x-text="errores.correo" class="mt-1 text-xs text-red-500"></p>
     </div>
 
     <div>
-      <label class="block text-sm text-texto">Contraseña</label>
-      <input type="password" x-model="clave" required placeholder="••••••••"
-        class="mt-1 w-full rounded-lg border border-borde bg-superficie px-3 py-2 text-texto" />
+      <label for="reg-clave" class="block text-sm text-texto">Contraseña</label>
+      <input id="reg-clave" type="password" x-model="clave" @input="delete errores.clave" required placeholder="Mínimo 6 caracteres"
+        class="mt-1 w-full rounded-lg border bg-superficie px-3 py-2 text-texto"
+        :class="errores.clave ? 'border-red-500' : 'border-borde'" />
+      <p x-show="errores.clave" x-text="errores.clave" class="mt-1 text-xs text-red-500"></p>
     </div>
 
-    <button type="submit" class="w-full rounded-lg bg-boton px-4 py-2 font-medium text-white">
-      Registrarse
+    <button type="submit" :disabled="enviando"
+      class="w-full rounded-lg bg-boton px-4 py-2 font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+      <span x-text="enviando ? 'Creando cuenta...' : 'Registrarse'"></span>
     </button>
   </form>
 

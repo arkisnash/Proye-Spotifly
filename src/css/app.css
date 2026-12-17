@@ -5,8 +5,7 @@
 /* Paleta con contraste revisado (WCAG AA). Modo claro por defecto; .dark cambia las variables. */
 :root {
   --fondo: #faf8ff; --lateral: #f1ecfb; --superficie: #efe9fb; --borde: #ddd3f2; --campo: #6f5d99;
-  --acento: #7c3aed; --boton: #7c3aed; --texto: #1b1030; --texto-2: #5b4a82; --error: #fca5a5; --exito: #86efac;
-}
+  --acento: #7c3aed; --boton: #7c3aed; --texto: #1b1030; --texto-2: #4c3b73; --error: #b91c1c; --exito: #15803d;}
 .dark {
   --fondo: #140a20; --lateral: #0d0812; --superficie: #2a1b3d; --borde: #493264; --campo: #7a5aa8;
   --acento: #8f60ff; --boton: #7c3aed; --texto: #faf8ff; --texto-2: #a78bfa; --error: #fca5a5; --exito: #86efac;

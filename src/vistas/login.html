@@ -2,47 +2,79 @@
   correo: '',
   clave: '',
   recordar: true,
+  enviando: false,
   error: '',
+  errores: {},
+
+  validar() {
+    this.errores = {};
+    if (!this.correo.trim()) {
+      this.errores.correo = 'Ingresa tu correo electrónico.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.correo.trim())) {
+      this.errores.correo = 'Ingresa un correo válido.';
+    }
+    if (!this.clave) {
+      this.errores.clave = 'Ingresa tu contraseña.';
+    }
+    return Object.keys(this.errores).length === 0;
+  },
 
   async entrar() {
     this.error = '';
-    const res = await this.$api.auth.iniciarSesion({ correo: this.correo, clave: this.clave });
-    if (res.ok) {
-      this.$store.sesion.entrar(res.data); // <-- Usa la función del store que guarda en 'bst:sesion'
-      window.location.hash = '#/';
-    } else {
-      this.error = res.error || 'Error al iniciar sesión';
+    if (!this.validar()) return;
+    this.enviando = true;
+    try {
+      const res = await this.$api.auth.iniciarSesion({
+        correo: this.correo.trim(),
+        clave: this.clave
+      });
+      if (res.ok) {
+        this.$store.sesion.entrar(res.data);
+        window.location.hash = '#/';
+      } else {
+        if (res.errores) this.errores = res.errores;
+        this.error = res.error || 'Error al iniciar sesión';
+      }
+    } catch {
+      this.error = 'No se pudo conectar. Intenta nuevamente.';
+    } finally {
+      this.enviando = false;
     }
   }
 }">
   <h1 class="text-2xl font-bold text-acento">Iniciar sesión</h1>
-  <p class="text-sm text-texto-2 mt-1">(Beat Sound Trackq)</p>
+  <p class="text-sm text-texto-2 mt-1">Beat Sound Track</p>
 
   <p x-show="error" class="mt-4 text-sm text-red-400" x-text="error"></p>
 
-  <form @submit.prevent="entrar()" class="mt-4 space-y-4">
+  <form @submit.prevent="entrar()" novalidate class="mt-4 space-y-4">
     <div>
-      <label class="block text-sm text-texto">Correo</label>
-      <input type="email" x-model="correo" required
-        class="mt-1 w-full rounded-lg border border-borde bg-superficie px-3 py-2 text-texto" />
+      <label for="login-correo" class="block text-sm text-texto">Correo</label>
+      <input id="login-correo" type="email" x-model="correo" @input="delete errores.correo" required
+        class="mt-1 w-full rounded-lg border bg-superficie px-3 py-2 text-texto"
+        :class="errores.correo ? 'border-red-500' : 'border-borde'" />
+      <p x-show="errores.correo" x-text="errores.correo" class="mt-1 text-xs text-red-500"></p>
     </div>
 
     <div>
-      <label class="block text-sm text-texto">Contraseña</label>
-      <input type="password" x-model="clave" required
-        class="mt-1 w-full rounded-lg border border-borde bg-superficie px-3 py-2 text-texto" />
+      <label for="login-clave" class="block text-sm text-texto">Contraseña</label>
+      <input id="login-clave" type="password" x-model="clave" @input="delete errores.clave" required
+        class="mt-1 w-full rounded-lg border bg-superficie px-3 py-2 text-texto"
+        :class="errores.clave ? 'border-red-500' : 'border-borde'" />
+      <p x-show="errores.clave" x-text="errores.clave" class="mt-1 text-xs text-red-500"></p>
     </div>
-    
+
     <div class="flex items-center justify-between text-sm my-3">
-      <label class="flex items-center gap-2 cursor-pointer text-texto-2">
-        <input type="checkbox" x-model="recordar"
+      <label for="login-recordar" class="flex items-center gap-2 cursor-pointer text-texto-2">
+        <input id="login-recordar" type="checkbox" x-model="recordar"
           class="rounded border-borde bg-superficie text-acento focus:ring-0" />
         Recordar sesión
       </label>
     </div>
 
-    <button type="submit" class="w-full rounded-lg bg-boton px-4 py-2 font-medium text-white">
-      Entrar
+    <button type="submit" :disabled="enviando"
+      class="w-full rounded-lg bg-boton px-4 py-2 font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+      <span x-text="enviando ? 'Ingresando...' : 'Entrar'"></span>
     </button>
   </form>
 

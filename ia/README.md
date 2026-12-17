@@ -8,3 +8,4 @@
 | 2026-11-12 | @arkisnash | Gemini | Panel de administración y CRUD | [ver](2026-11-12_arkisnash_panel-admin.md) |
 | 2026-11-12 | @arkisnash | Gemini | Reproductor global de audio | [ver](2026-11-12_arkisnash_reproductor-global.md) |
 | 2026-11-12 | @arkisnash | Gemini | Menú contextual y playlists | [ver](2026-11-12_arkisnash_tarjetas-y-playlists.md) |
+| 2026-12-16 | @arkisnash | Gemini | Validación, reintentar y modal en Biblioteca | [ver](2026-12-16_arkisnash_biblioteca-modal-validacion.md) |

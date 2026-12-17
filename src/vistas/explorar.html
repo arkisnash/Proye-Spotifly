@@ -1,16 +1,33 @@
 <!-- [IA] inicio ia/2026-11-10_thomas1-byte_explorar.md -->
 <!-- [IA] inicio ia/2026-11-12_arkisnash_tarjetas-y-playlists.md -->
 <section class="mx-auto max-w-4xl p-6" x-data="{
-  canciones: [], generos: [], playlists: [], genero: '', menuAbierto: null, cargando: true, error: '',
+  canciones: [], 
+  generos: [], 
+  playlists: [], 
+  genero: '', 
+  orden: 'titulo-asc',
+  menuAbierto: null, 
+  cargando: true, 
+  error: '',
 
   async init() {
+    await this.cargar();
+  },
+
+  async cargar() {
+    this.cargando = true;
+    this.error = '';
     const [c, g, p] = await Promise.all([
       this.$api.canciones.listar(),
       this.$api.generos.listar(),
       this.$api.playlists.listar()
     ]);
-    if (c.ok && g.ok) { this.canciones = c.data; this.generos = g.data; }
-    else { this.error = c.error || g.error; }
+    if (c.ok && g.ok) {
+      this.canciones = c.data;
+      this.generos = g.data;
+    } else {
+      this.error = c.error || g.error || 'No se pudieron cargar las canciones.';
+    }
     if (p.ok) this.playlists = p.data;
     this.cargando = false;
   },
@@ -19,9 +36,18 @@
 
   get resultado() {
     const q = ($store.router.busqueda || '').trim().toLowerCase();
-    return this.canciones.filter((c) =>
+    const filtradas = this.canciones.filter((c) =>
       (!q || (c.titulo + ' ' + c.artista + ' ' + this.nombreGenero(c.generoId)).toLowerCase().includes(q)) &&
-      (!this.genero || c.generoId == this.genero));
+      (!this.genero || c.generoId == this.genero)
+    );
+    return [...filtradas].sort((a, b) => {
+      if (this.orden === 'titulo-asc') return a.titulo.localeCompare(b.titulo);
+      if (this.orden === 'titulo-desc') return b.titulo.localeCompare(a.titulo);
+      if (this.orden === 'artista-asc') return a.artista.localeCompare(b.artista);
+      if (this.orden === 'duracion-asc') return (a.duracion || 0) - (b.duracion || 0);
+      if (this.orden === 'duracion-desc') return (b.duracion || 0) - (a.duracion || 0);
+      return 0;
+    });
   },
 
   async agregarAPlaylist(playlist, cancionId) {
@@ -52,20 +78,45 @@
       </p>
     </div>
 
-    <select x-model="genero" class="rounded-lg border border-campo bg-superficie px-4 py-2 text-sm">
-      <option value="">Todos los géneros</option>
-      <template x-for="g in generos" :key="g.id">
-        <option :value="g.id" x-text="g.nombre"></option>
-      </template>
-    </select>
+    <div class="flex flex-wrap items-center gap-3">
+      <div>
+        <label for="explorar-genero" class="sr-only">Filtrar por género</label>
+        <select id="explorar-genero" x-model="genero"
+          class="rounded-lg border border-campo bg-superficie px-4 py-2 text-sm text-texto">
+          <option value="">Todos los géneros</option>
+          <template x-for="g in generos" :key="g.id">
+            <option :value="g.id" x-text="g.nombre"></option>
+          </template>
+        </select>
+      </div>
+
+      <div>
+        <label for="explorar-orden" class="sr-only">Ordenar canciones</label>
+        <select id="explorar-orden" x-model="orden"
+          class="rounded-lg border border-campo bg-superficie px-4 py-2 text-sm text-texto">
+          <option value="titulo-asc">Título (A - Z)</option>
+          <option value="titulo-desc">Título (Z - A)</option>
+          <option value="artista-asc">Artista (A - Z)</option>
+          <option value="duracion-asc">Duración (menor a mayor)</option>
+          <option value="duracion-desc">Duración (mayor a menor)</option>
+        </select>
+      </div>
+    </div>
   </div>
 
   <p x-show="cargando" class="mt-4 text-texto-2">Cargando canciones…</p>
-  <p x-show="error" class="mt-4 text-red-400" x-text="error"></p>
 
-  <p class="mt-4 text-sm text-texto-2" x-text="resultado.length + ' canciones encontradas'"></p>
+  <div x-show="error" class="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-red-500">
+    <p class="text-sm font-medium" x-text="error"></p>
+    <button type="button" @click="cargar()"
+      class="mt-2 rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600 cursor-pointer">
+      Reintentar
+    </button>
+  </div>
 
-  <p x-show="!cargando && resultado.length === 0" class="mt-6 text-texto-2">No hay canciones con esos filtros.</p>
+  <p x-show="!cargando && !error" class="mt-4 text-sm text-texto-2" x-text="resultado.length + ' canciones encontradas'"></p>
+
+  <p x-show="!cargando && !error && resultado.length === 0" class="mt-6 text-texto-2">No hay canciones con esos filtros.</p>
 
   <ul class="mt-4 grid gap-3 sm:grid-cols-2">
     <template x-for="c in resultado" :key="c.id">

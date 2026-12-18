@@ -17,13 +17,22 @@ Alpine.store('tema', {
   },
 });
 
-// Sesión simulada
+// Sesión con token JWT persistido en localStorage
 Alpine.store('sesion', {
   usuario: JSON.parse(localStorage.getItem('bst:sesion') || 'null'),
+  get token() { return this.usuario?.token || null; },
   entrar(u) { this.usuario = u; localStorage.setItem('bst:sesion', JSON.stringify(u)); },
   salir() { this.usuario = null; localStorage.removeItem('bst:sesion'); location.hash = '#/login'; },
 });
 
+// [IA] inicio ia/2026-12-17_arkisnash_api-fetch-jwt.md
+window.addEventListener('bst:sesion-expirada', () => {
+  if (Alpine.store('sesion').usuario) {
+    Alpine.store('toast').mostrar('Tu sesión expiró, vuelve a iniciar sesión');
+    Alpine.store('sesion').salir();
+  }
+});
+// [IA] fin
 // Notificaciones: Alpine.store('toast').mostrar('Playlist creada')
 Alpine.store('toast', {
   items: [],

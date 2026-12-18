@@ -55,52 +55,142 @@ const pistasDemo = [
   'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3',
 ];
 
+// [IA] inicio ia/2026-12-18_arkisnash_main-reproductor-video.md
 Alpine.store('reproductor', {
-  audio: new Audio(),
+  media: null,
   cola: [],
   actual: null,
   sonando: false,
+  modoVideo: false,
   tiempo: 0,
   duracion: 0,
   volumen: 0.8,
 
   init() {
-    this.audio.volume = this.volumen;
-    this.audio.addEventListener('timeupdate', () => { this.tiempo = this.audio.currentTime; });
-    this.audio.addEventListener('loadedmetadata', () => { this.duracion = this.audio.duration || 0; });
-    this.audio.addEventListener('ended', () => {
-      if (this.cola.length > 1) {
-        this.siguiente();
-      } else {
-        this.sonando = false;
+    this.media = document.getElementById('reproductor-medio');
+    this.media.volume = this.volumen;
+
+    // Rescata el <video> antes de que el router reemplace <main> al cambiar de vista
+    window.addEventListener('hashchange', () => this.desmontarVideo());
+
+    this.media.addEventListener('timeupdate', () => {
+      this.tiempo = this.media.currentTime;
+      if (!this.modoVideo && this.actual && !this.actual.audioUrl && this.actual.finAudio) {
+        if (this.tiempo >= Number(this.actual.finAudio)) {
+          this.siguiente();
+        }
       }
     });
+
+    this.media.addEventListener('loadedmetadata', () => {
+      this.duracion = this.media.duration || 0;
+    });
+
+    this.media.addEventListener('ended', () => {
+      if (this.cola.length > 1) this.siguiente();
+      else this.sonando = false;
+    });
+  },
+
+  get usaRecorteAudio() {
+    return Boolean(
+      !this.modoVideo &&
+      this.actual &&
+      !this.actual.audioUrl &&
+      (this.actual.inicioAudio > 0 || this.actual.finAudio > 0)
+    );
+  },
+
+  get tiempoMostrado() {
+    if (!this.usaRecorteAudio) return this.tiempo;
+    return Math.max(0, this.tiempo - Number(this.actual.inicioAudio || 0));
+  },
+
+  get duracionMostrada() {
+    if (!this.usaRecorteAudio) return this.duracion;
+    const inicio = Number(this.actual.inicioAudio || 0);
+    const fin = Number(this.actual.finAudio || this.duracion);
+    return Math.max(0, fin - inicio);
+  },
+
+  obtenerFuente(cancion, enVideo) {
+    if (enVideo && cancion.videoUrl) return cancion.videoUrl;
+    if (cancion.audioUrl) return cancion.audioUrl;
+    if (cancion.videoUrl) return cancion.videoUrl;
+    const idx = (Number(cancion.id) || 1) % pistasDemo.length;
+    return pistasDemo[idx];
   },
 
   async asegurarCola() {
     if (this.cola.length > 0) return;
     const res = await api.canciones.listar();
-    if (res.ok && Array.isArray(res.data)) {
-      this.cola = res.data;
-    }
+    if (res.ok && Array.isArray(res.data)) this.cola = res.data;
   },
 
   async reproducir(cancion, lista = null) {
     if (!cancion) return;
-    if (Array.isArray(lista) && lista.length > 0) {
-      this.cola = lista;
-    } else if (this.cola.length === 0) {
-      await this.asegurarCola();
-    }
+    if (Array.isArray(lista) && lista.length > 0) this.cola = lista;
+    else if (this.cola.length === 0) await this.asegurarCola();
+
+    if (!cancion.videoUrl) this.modoVideo = false;
 
     if (this.actual?.id !== cancion.id) {
       this.actual = cancion;
-      const idx = (Number(cancion.id) || 1) % pistasDemo.length;
-      this.audio.src = cancion.audioUrl || pistasDemo[idx];
+      this.media.src = this.obtenerFuente(cancion, this.modoVideo);
       this.tiempo = 0;
+
+      const inicio = Number(cancion.inicioAudio || 0);
+      if (!this.modoVideo && !cancion.audioUrl && inicio > 0) {
+        this.media.addEventListener('loadedmetadata', () => {
+          this.media.currentTime = inicio;
+        }, { once: true });
+      }
     }
-    this.audio.play();
+
+    await this.media.play();
     this.sonando = true;
+  },
+
+  async cambiarModo(activarVideo) {
+    if (!this.actual || !this.actual.videoUrl) return;
+    if (this.modoVideo === activarVideo) return;
+
+    const tieneDoblePista = Boolean(this.actual.audioUrl && this.actual.videoUrl);
+    this.modoVideo = activarVideo;
+
+    if (!tieneDoblePista) {
+      if (!activarVideo && this.actual.finAudio && this.tiempo >= Number(this.actual.finAudio)) {
+        this.siguiente();
+      }
+      return;
+    }
+
+    const segundoActual = this.tiempo;
+    const estabaSonando = this.sonando;
+    this.media.src = this.obtenerFuente(this.actual, activarVideo);
+
+    this.media.addEventListener('loadedmetadata', async () => {
+      if (segundoActual < this.media.duration) {
+        this.media.currentTime = segundoActual;
+      }
+      if (estabaSonando) {
+        await this.media.play();
+        this.sonando = true;
+      }
+    }, { once: true });
+  },
+
+  montarVideo(contenedor) {
+    if (contenedor && this.media && this.media.parentElement !== contenedor) {
+      contenedor.appendChild(this.media);
+    }
+  },
+
+  desmontarVideo() {
+    const oculto = document.getElementById('reproductor-oculto');
+    if (oculto && this.media && this.media.parentElement !== oculto) {
+      oculto.appendChild(this.media);
+    }
   },
 
   siguiente() {
@@ -112,12 +202,13 @@ Alpine.store('reproductor', {
 
   anterior() {
     if (!this.actual) return;
-    if (this.audio.currentTime > 5) {
-      this.irA(0);
+    const inicio = this.usaRecorteAudio ? Number(this.actual.inicioAudio || 0) : 0;
+    if (this.tiempo - inicio > 5) {
+      this.media.currentTime = inicio;
       return;
     }
     if (this.cola.length === 0) {
-      this.irA(0);
+      this.media.currentTime = inicio;
       return;
     }
     const idx = this.cola.findIndex((c) => c.id === this.actual.id);
@@ -128,23 +219,24 @@ Alpine.store('reproductor', {
   alternar() {
     if (!this.actual) return;
     if (this.sonando) {
-      this.audio.pause();
+      this.media.pause();
       this.sonando = false;
     } else {
-      this.audio.play();
+      this.media.play();
       this.sonando = true;
     }
   },
 
   irA(segundos) {
     if (!this.actual) return;
-    this.audio.currentTime = Number(segundos);
-    this.tiempo = this.audio.currentTime;
+    const offset = this.usaRecorteAudio ? Number(this.actual.inicioAudio || 0) : 0;
+    this.media.currentTime = Number(segundos) + offset;
+    this.tiempo = this.media.currentTime;
   },
 
   cambiarVolumen(v) {
     this.volumen = Number(v);
-    this.audio.volume = this.volumen;
+    this.media.volume = this.volumen;
   },
 
   formato(seg) {
@@ -154,6 +246,7 @@ Alpine.store('reproductor', {
     return `${m}:${s}`;
   }
 });
+// [IA] fin
 // [IA] fin
 
 // En las plantillas se usa $api (ej.: $api.canciones.listar())

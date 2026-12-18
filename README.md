@@ -4,7 +4,7 @@ App de música (Entrega 3, CIT2008). Frontend con Vite, Alpine.js y Tailwind CSS
 
 **Integrantes:**
 - Benjamín Ayala (@arkisnash)
-- Thomas Cisternas (@Thomas1-byte)(@teashe-hub)
+- Thomas Cisternas (@teashe-hub y @Thomas1-byte)
 - Sebastián Pino (@TrashcodingUDP)
 
 ## Requisitos y ejecución

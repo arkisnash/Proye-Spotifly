@@ -42,15 +42,24 @@
   </div>
 
   <!-- [IA] inicio ia/2026-11-12_arkisnash_reproductor-global.md -->
+  <!-- [IA] inicio ia/2026-12-18_arkisnash_index-reproductor-video.md -->
   <footer x-show="$store.sesion.usuario" class="fixed inset-x-0 bottom-0 z-20 border-t border-borde bg-lateral px-6 py-3 text-sm text-texto md:pl-64">
     <div class="flex items-center justify-between gap-4">
       <!-- Izquierda: Portada y datos de la canción -->
       <div class="flex items-center gap-3 min-w-0 w-1/4">
-        <div class="size-11 shrink-0 rounded-lg bg-superficie border border-borde flex items-center justify-center text-acento font-bold">
+        <div class="size-11 shrink-0 overflow-hidden rounded-lg bg-superficie border border-borde flex items-center justify-center text-acento font-bold">
+          <img x-show="$store.reproductor.actual?.portada"
+            :src="$store.reproductor.actual?.portada"
+            :alt="$store.reproductor.actual?.titulo || ''"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+            onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
+            class="size-full object-cover" />
           <span x-text="$store.reproductor.actual ? '♪' : '–'"></span>
         </div>
         <div class="min-w-0">
-          <p class="font-semibold truncate text-texto" x-text="$store.reproductor.actual?.titulo || 'Sin canción seleccionada'"></p>
+          <a :href="$store.reproductor.actual ? '#/cancion/' + $store.reproductor.actual.id : '#'"
+            class="block font-semibold truncate text-texto hover:text-acento"
+            x-text="$store.reproductor.actual?.titulo || 'Sin canción seleccionada'"></a>
           <p class="text-xs text-texto-2 truncate" x-text="$store.reproductor.actual?.artista || 'Elige una pista para reproducir'"></p>
         </div>
       </div>
@@ -58,21 +67,21 @@
       <!-- Centro: Controles y barra de progreso -->
       <div class="flex flex-col items-center flex-1 max-w-xl">
         <div class="flex items-center gap-5 mb-1">
-          <button type="button" @click="$store.reproductor.anterior()" :disabled="!$store.reproductor.actual" class="text-texto-2 hover:text-texto disabled:opacity-40" title="Anterior">⏮</button>
+          <button type="button" @click="$store.reproductor.anterior()" :disabled="!$store.reproductor.actual" class="text-texto-2 hover:text-texto disabled:opacity-40 cursor-pointer" title="Anterior">⏮</button>
           <button type="button" @click="$store.reproductor.alternar()"
             :disabled="!$store.reproductor.actual"
-            class="size-9 rounded-full bg-texto text-fondo flex items-center justify-center font-bold disabled:opacity-40 hover:scale-105 transition">
+            class="size-9 rounded-full bg-texto text-fondo flex items-center justify-center font-bold disabled:opacity-40 hover:scale-105 transition cursor-pointer">
             <span x-text="$store.reproductor.sonando ? '⏸' : '▶'"></span>
           </button>
-          <button type="button" @click="$store.reproductor.siguiente()" :disabled="!$store.reproductor.actual" class="text-texto-2 hover:text-texto disabled:opacity-40" title="Siguiente">⏭</button>
+          <button type="button" @click="$store.reproductor.siguiente()" :disabled="!$store.reproductor.actual" class="text-texto-2 hover:text-texto disabled:opacity-40 cursor-pointer" title="Siguiente">⏭</button>
         </div>
         <div class="flex items-center gap-2 w-full text-xs text-texto-2">
-          <span class="w-8 text-right" x-text="$store.reproductor.formato($store.reproductor.tiempo)"></span>
-          <input type="range" min="0" :max="$store.reproductor.duracion || 100" :value="$store.reproductor.tiempo"
+          <span class="w-8 text-right" x-text="$store.reproductor.formato($store.reproductor.tiempoMostrado)"></span>
+          <input type="range" min="0" :max="$store.reproductor.duracionMostrada || 100" :value="$store.reproductor.tiempoMostrado"
             @input="$store.reproductor.irA($event.target.value)"
             :disabled="!$store.reproductor.actual"
             class="h-1.5 flex-1 cursor-pointer accent-acento" />
-          <span class="w-8" x-text="$store.reproductor.formato($store.reproductor.duracion)"></span>
+          <span class="w-8" x-text="$store.reproductor.formato($store.reproductor.duracionMostrada)"></span>
         </div>
       </div>
 
@@ -93,6 +102,12 @@
     </template>
   </div>
 </div>
+
+<!-- [IA] inicio ia/2026-12-18_arkisnash_index-reproductor-video.md -->
+<div id="reproductor-oculto" class="hidden">
+  <video id="reproductor-medio" playsinline class="w-full h-full object-cover rounded-xl"></video>
+</div>
+<!-- [IA] fin -->
 </body>
 </html>
 <!-- [IA] fin -->

@@ -14,7 +14,7 @@ const storagePath = process.env.DB_STORAGE
   ? path.resolve(process.cwd(), process.env.DB_STORAGE)
   : defaultDbPath;
 
-const sequelize = new Sequelize({
+export const sequelize = new Sequelize({
   dialect: 'sqlite',
   storage: storagePath,
   logging: false,

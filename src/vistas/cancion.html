@@ -1,4 +1,4 @@
-<section class="p-6" x-data="{
+<section class="p-6 max-w-3xl mx-auto" x-data="{
   cancion: null,
   cargando: true,
   error: '',
@@ -28,7 +28,40 @@
     </button>
   </div>
 
-  <div x-show="!cargando && cancion" class="mt-6 rounded-2xl border border-borde bg-superficie p-6 shadow-sm space-y-4">
+  <div x-show="!cargando && cancion" class="mt-6 rounded-2xl border border-borde bg-superficie p-6 shadow-sm space-y-5">
+    <div class="flex flex-col items-center">
+      <div x-show="cancion?.videoUrl" class="inline-flex rounded-full bg-fondo border border-borde p-1 mb-4">
+        <button type="button"
+          @click="$store.reproductor.cambiarModo(false)"
+          :class="!$store.reproductor.modoVideo ? 'bg-texto text-fondo font-semibold' : 'text-texto-2 hover:text-texto'"
+          class="px-4 py-1.5 rounded-full text-sm transition cursor-pointer">
+          Solo música
+        </button>
+        <button type="button"
+          @click="if ($store.reproductor.actual?.id !== cancion.id) $store.reproductor.reproducir(cancion); $store.reproductor.cambiarModo(true)"
+          :class="$store.reproductor.modoVideo ? 'bg-texto text-fondo font-semibold' : 'text-texto-2 hover:text-texto'"
+          class="px-4 py-1.5 rounded-full text-sm transition cursor-pointer">
+          Video
+        </button>
+      </div>
+
+      <div x-show="!$store.reproductor.modoVideo || !cancion?.videoUrl || $store.reproductor.actual?.id !== cancion?.id"
+        class="size-64 md:size-72 rounded-xl overflow-hidden bg-fondo border border-borde flex items-center justify-center shadow-lg">
+        <img x-show="cancion?.portada"
+          :src="cancion?.portada" :alt="cancion?.titulo"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
+          class="size-full object-cover" />
+        <div class="size-full flex items-center justify-center text-5xl text-acento font-bold">♪</div>
+      </div>
+
+      <div x-ref="slotVideo"
+        x-show="$store.reproductor.modoVideo && cancion?.videoUrl && $store.reproductor.actual?.id === cancion?.id"
+        x-effect="($store.reproductor.modoVideo && cancion?.videoUrl && $store.reproductor.actual?.id === cancion?.id) ? $store.reproductor.montarVideo($refs.slotVideo) : $store.reproductor.desmontarVideo()"
+        class="w-full max-w-xl aspect-video rounded-xl overflow-hidden bg-black shadow-lg">
+      </div>
+    </div>
+
     <div>
       <h2 class="text-2xl font-extrabold text-texto" x-text="cancion?.titulo"></h2>
       <p class="mt-1 text-base font-medium text-acento" x-text="cancion?.artista"></p>
@@ -39,15 +72,15 @@
       <p>Año: <strong class="text-texto" x-text="cancion?.anio || 'N/A'"></strong></p>
     </div>
 
-    <div class="pt-4 border-t border-borde">
+    <div class="pt-4 border-t border-borde flex flex-wrap gap-3">
       <button type="button" @click="$store.reproductor.reproducir(cancion)"
-        class="rounded-lg bg-boton px-4 py-2 text-sm font-medium text-white">
+        class="rounded-lg bg-boton px-4 py-2 text-sm font-medium text-white hover:opacity-90 cursor-pointer">
         Reproducir canción
       </button>
     </div>
 
-    <div class="pt-4">
-      <a href="#/" class="inline-flex items-center text-sm font-medium text-acento hover:underline">&larr; Volver al inicio</a>
+    <div class="pt-2">
+      <a href="#/" class="inline-flex items-center text-sm font-medium text-acento hover:underline"> Volver al inicio</a>
     </div>
   </div>
 </section>

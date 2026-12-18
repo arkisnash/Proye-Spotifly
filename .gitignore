@@ -3,3 +3,5 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+backend/.env
+backend/*.sqlite

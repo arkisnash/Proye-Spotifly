@@ -58,13 +58,13 @@
       <!-- Centro: Controles y barra de progreso -->
       <div class="flex flex-col items-center flex-1 max-w-xl">
         <div class="flex items-center gap-5 mb-1">
-          <button type="button" @click="$store.reproductor.irA(0)" class="text-texto-2 hover:text-texto" title="Reiniciar">⏮</button>
+          <button type="button" @click="$store.reproductor.anterior()" :disabled="!$store.reproductor.actual" class="text-texto-2 hover:text-texto disabled:opacity-40" title="Anterior">⏮</button>
           <button type="button" @click="$store.reproductor.alternar()"
             :disabled="!$store.reproductor.actual"
             class="size-9 rounded-full bg-texto text-fondo flex items-center justify-center font-bold disabled:opacity-40 hover:scale-105 transition">
             <span x-text="$store.reproductor.sonando ? '⏸' : '▶'"></span>
           </button>
-          <button type="button" @click="$store.reproductor.irA($store.reproductor.duracion)" class="text-texto-2 hover:text-texto" title="Final">⏭</button>
+          <button type="button" @click="$store.reproductor.siguiente()" :disabled="!$store.reproductor.actual" class="text-texto-2 hover:text-texto disabled:opacity-40" title="Siguiente">⏭</button>
         </div>
         <div class="flex items-center gap-2 w-full text-xs text-texto-2">
           <span class="w-8 text-right" x-text="$store.reproductor.formato($store.reproductor.tiempo)"></span>

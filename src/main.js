@@ -57,6 +57,7 @@ const pistasDemo = [
 
 Alpine.store('reproductor', {
   audio: new Audio(),
+  cola: [],
   actual: null,
   sonando: false,
   tiempo: 0,
@@ -67,11 +68,31 @@ Alpine.store('reproductor', {
     this.audio.volume = this.volumen;
     this.audio.addEventListener('timeupdate', () => { this.tiempo = this.audio.currentTime; });
     this.audio.addEventListener('loadedmetadata', () => { this.duracion = this.audio.duration || 0; });
-    this.audio.addEventListener('ended', () => { this.sonando = false; });
+    this.audio.addEventListener('ended', () => {
+      if (this.cola.length > 1) {
+        this.siguiente();
+      } else {
+        this.sonando = false;
+      }
+    });
   },
 
-  reproducir(cancion) {
+  async asegurarCola() {
+    if (this.cola.length > 0) return;
+    const res = await api.canciones.listar();
+    if (res.ok && Array.isArray(res.data)) {
+      this.cola = res.data;
+    }
+  },
+
+  async reproducir(cancion, lista = null) {
     if (!cancion) return;
+    if (Array.isArray(lista) && lista.length > 0) {
+      this.cola = lista;
+    } else if (this.cola.length === 0) {
+      await this.asegurarCola();
+    }
+
     if (this.actual?.id !== cancion.id) {
       this.actual = cancion;
       const idx = (Number(cancion.id) || 1) % pistasDemo.length;
@@ -80,6 +101,28 @@ Alpine.store('reproductor', {
     }
     this.audio.play();
     this.sonando = true;
+  },
+
+  siguiente() {
+    if (!this.actual || this.cola.length === 0) return;
+    const idx = this.cola.findIndex((c) => c.id === this.actual.id);
+    const sigIdx = idx >= 0 ? (idx + 1) % this.cola.length : 0;
+    this.reproducir(this.cola[sigIdx]);
+  },
+
+  anterior() {
+    if (!this.actual) return;
+    if (this.audio.currentTime > 5) {
+      this.irA(0);
+      return;
+    }
+    if (this.cola.length === 0) {
+      this.irA(0);
+      return;
+    }
+    const idx = this.cola.findIndex((c) => c.id === this.actual.id);
+    const antIdx = idx > 0 ? idx - 1 : this.cola.length - 1;
+    this.reproducir(this.cola[antIdx]);
   },
 
   alternar() {

@@ -1,4 +1,4 @@
-﻿// [IA] inicio ia/2026-12-17_arkisnash_api-fetch-jwt.md
+// [IA] inicio ia/2026-12-17_arkisnash_api-fetch-jwt.md
 // Capa de servicios: ÚNICO lugar que accede al backend REST.
 // Todas las funciones devuelven una Promesa con { ok, status, data, error, errores }.
 const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
@@ -88,6 +88,12 @@ export const api = {
   playlists: recurso('/playlists'),
   generos: recurso('/generos'),
   usuarios: recurso('/usuarios'),
+  // [IA] inicio ia/2026-12-19_TrashcodingUDP_comentarios-canciones.md
+  comentarios: {
+    ...recurso('/comentarios'),
+    alternarLike: (id) => solicitar(`/comentarios/${id}/like`, { method: 'POST' }),
+  },
+  // [IA] fin
   auth: {
     iniciarSesion: ({ correo, clave }) =>
       solicitar('/auth/login', { method: 'POST', body: { correo, clave } }),

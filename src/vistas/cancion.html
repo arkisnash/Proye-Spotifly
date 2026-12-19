@@ -1,21 +1,5 @@
-<section class="p-6 max-w-3xl mx-auto" x-data="{
-  cancion: null,
-  cargando: true,
-  error: '',
-  async init() {
-    await this.cargar();
-  },
-
-  async cargar() {
-    this.cargando = true;
-    this.error = '';
-    const id = window.location.hash.split('/')[2];
-    const res = await this.$api.canciones.obtener(id);
-    if (res.ok) this.cancion = res.data;
-    else this.error = res.error || 'No se encontró la canción.';
-    this.cargando = false;
-  }
-}">
+<!-- [IA] inicio ia/2026-12-19_TrashcodingUDP_comentarios-canciones.md -->
+<section class="p-6 max-w-3xl mx-auto" x-data="detalleCancion">
   <h1 class="text-2xl font-bold text-acento">Detalle de canción</h1>
 
   <p x-show="cargando" class="mt-4 text-texto-2">Cargando canción...</p>
@@ -28,59 +12,329 @@
     </button>
   </div>
 
-  <div x-show="!cargando && cancion" class="mt-6 rounded-2xl border border-borde bg-superficie p-6 shadow-sm space-y-5">
-    <div class="flex flex-col items-center">
-      <div x-show="cancion?.videoUrl" class="inline-flex rounded-full bg-fondo border border-borde p-1 mb-4">
-        <button type="button"
-          @click="$store.reproductor.cambiarModo(false)"
-          :class="!$store.reproductor.modoVideo ? 'bg-texto text-fondo font-semibold' : 'text-texto-2 hover:text-texto'"
-          class="px-4 py-1.5 rounded-full text-sm transition cursor-pointer">
-          Solo música
+  <div x-show="!cargando && cancion" class="mt-6 space-y-6">
+    <!-- Ficha de canción -->
+    <div class="rounded-2xl border border-borde bg-superficie p-6 shadow-sm space-y-5">
+      <div class="flex flex-col items-center">
+        <div x-show="cancion?.videoUrl" class="inline-flex rounded-full bg-fondo border border-borde p-1 mb-4">
+          <button type="button"
+            @click="$store.reproductor.cambiarModo(false)"
+            :class="!$store.reproductor.modoVideo ? 'bg-texto text-fondo font-semibold' : 'text-texto-2 hover:text-texto'"
+            class="px-4 py-1.5 rounded-full text-sm transition cursor-pointer">
+            Solo música
+          </button>
+          <button type="button"
+            @click="if ($store.reproductor.actual?.id !== cancion.id) $store.reproductor.reproducir(cancion); $store.reproductor.cambiarModo(true)"
+            :class="$store.reproductor.modoVideo ? 'bg-texto text-fondo font-semibold' : 'text-texto-2 hover:text-texto'"
+            class="px-4 py-1.5 rounded-full text-sm transition cursor-pointer">
+            Video
+          </button>
+        </div>
+
+        <div x-show="!$store.reproductor.modoVideo || !cancion?.videoUrl || $store.reproductor.actual?.id !== cancion?.id"
+          class="size-64 md:size-72 rounded-xl overflow-hidden bg-fondo border border-borde flex items-center justify-center shadow-lg">
+          <img x-show="cancion?.portada"
+            :src="cancion?.portada" :alt="cancion?.titulo"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
+            class="size-full object-cover" />
+          <div class="size-full flex items-center justify-center text-5xl text-acento font-bold">♪</div>
+        </div>
+
+        <div x-ref="slotVideo"
+          x-show="$store.reproductor.modoVideo && cancion?.videoUrl && $store.reproductor.actual?.id === cancion?.id"
+          x-effect="($store.reproductor.modoVideo && cancion?.videoUrl && $store.reproductor.actual?.id === cancion?.id) ? $store.reproductor.montarVideo($refs.slotVideo) : $store.reproductor.desmontarVideo()"
+          class="w-full max-w-xl aspect-video rounded-xl overflow-hidden bg-black shadow-lg">
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-extrabold text-texto" x-text="cancion?.titulo"></h2>
+        <p class="mt-1 text-base font-medium text-acento" x-text="cancion?.artista"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-sm text-texto-2 border-t border-borde pt-4">
+        <p>Álbum: <strong class="text-texto" x-text="cancion?.album || 'N/A'"></strong></p>
+        <p>Año: <strong class="text-texto" x-text="cancion?.anio || 'N/A'"></strong></p>
+      </div>
+
+      <div class="pt-4 border-t border-borde flex flex-wrap gap-3">
+        <button type="button" @click="$store.reproductor.reproducir(cancion)"
+          class="rounded-lg bg-boton px-4 py-2 text-sm font-medium text-white hover:opacity-90 cursor-pointer">
+          Reproducir canción
         </button>
-        <button type="button"
-          @click="if ($store.reproductor.actual?.id !== cancion.id) $store.reproductor.reproducir(cancion); $store.reproductor.cambiarModo(true)"
-          :class="$store.reproductor.modoVideo ? 'bg-texto text-fondo font-semibold' : 'text-texto-2 hover:text-texto'"
-          class="px-4 py-1.5 rounded-full text-sm transition cursor-pointer">
-          Video
+      </div>
+
+      <div class="pt-2">
+        <a href="#/" class="inline-flex items-center text-sm font-medium text-acento hover:underline">← Volver al inicio</a>
+      </div>
+    </div>
+
+    <!-- Sección de comentarios estilo YouTube -->
+    <div class="rounded-2xl border border-borde bg-superficie p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-lg font-bold text-texto">
+          <span x-text="totalComentarios"></span>
+          <span x-text="totalComentarios === 1 ? ' comentario' : ' comentarios'"></span>
+        </h3>
+
+        <div class="inline-flex rounded-lg border border-borde bg-fondo p-0.5 text-xs">
+          <button type="button" @click="cambiarOrden('recientes')"
+            class="rounded-md px-3 py-1.5 transition cursor-pointer"
+            :class="ordenComentarios === 'recientes' ? 'bg-boton text-white font-semibold' : 'text-texto-2 hover:text-texto'">
+            Más recientes
+          </button>
+          <button type="button" @click="cambiarOrden('populares')"
+            class="rounded-md px-3 py-1.5 transition cursor-pointer"
+            :class="ordenComentarios === 'populares' ? 'bg-boton text-white font-semibold' : 'text-texto-2 hover:text-texto'">
+            Más populares
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulario principal de comentario -->
+      <form @submit.prevent="publicarComentario()" class="mt-5 flex items-start gap-3">
+        <div class="size-10 shrink-0 rounded-full bg-boton text-white font-bold flex items-center justify-center text-sm select-none"
+          x-text="inicialUsuario"></div>
+        <div class="flex-1 min-w-0">
+          <label for="nuevo-comentario" class="sr-only">Añade un comentario</label>
+          <textarea id="nuevo-comentario" rows="2" maxlength="1000"
+            x-model="nuevoComentario"
+            @focus="mostrarAccionesComposer = true"
+            placeholder="Añade un comentario..."
+            class="w-full resize-y rounded-lg border border-campo bg-fondo px-3 py-2 text-sm text-texto placeholder:text-texto-2 focus:border-acento focus:outline-none"></textarea>
+
+          <div x-show="mostrarAccionesComposer || nuevoComentario.length > 0"
+            class="mt-2 flex items-center justify-between gap-2">
+            <span class="text-xs text-texto-2" x-text="nuevoComentario.length + '/1000'"></span>
+            <div class="flex items-center gap-2">
+              <button type="button" @click="cancelarComposer()" :disabled="enviandoComentario"
+                class="rounded-full px-3.5 py-1.5 text-xs font-medium text-texto-2 hover:bg-fondo hover:text-texto cursor-pointer">
+                Cancelar
+              </button>
+              <button type="submit" :disabled="!nuevoComentario.trim() || enviandoComentario"
+                class="rounded-full bg-boton px-4 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                <span x-text="enviandoComentario ? 'Publicando...' : 'Comentar'"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <p x-show="cargandoComentarios" class="mt-6 text-sm text-texto-2">Cargando comentarios...</p>
+
+      <div x-show="errorComentarios" class="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-red-500">
+        <p class="text-sm" x-text="errorComentarios"></p>
+        <button type="button" @click="cargarComentarios()"
+          class="mt-2 rounded-lg bg-red-500 px-3 py-1 text-xs font-semibold text-white hover:bg-red-600 cursor-pointer">
+          Reintentar
         </button>
       </div>
 
-      <div x-show="!$store.reproductor.modoVideo || !cancion?.videoUrl || $store.reproductor.actual?.id !== cancion?.id"
-        class="size-64 md:size-72 rounded-xl overflow-hidden bg-fondo border border-borde flex items-center justify-center shadow-lg">
-        <img x-show="cancion?.portada"
-          :src="cancion?.portada" :alt="cancion?.titulo"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-          onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
-          class="size-full object-cover" />
-        <div class="size-full flex items-center justify-center text-5xl text-acento font-bold">♪</div>
+      <p x-show="!cargandoComentarios && !errorComentarios && comentarios.length === 0"
+        class="mt-6 text-sm text-texto-2">
+        Sé el primero en comentar esta canción.
+      </p>
+
+      <!-- Lista de comentarios -->
+      <ul x-show="!cargandoComentarios && comentarios.length > 0" class="mt-6 space-y-5">
+        <template x-for="c in comentarios" :key="c.id">
+          <li class="flex items-start gap-3">
+            <div class="size-9 shrink-0 rounded-full bg-lateral border border-borde text-acento font-bold flex items-center justify-center text-sm select-none"
+              x-text="inicialAutor(c.autor?.nombre)"></div>
+
+            <div class="flex-1 min-w-0">
+              <!-- Cabecera -->
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-semibold text-texto" x-text="c.autor?.nombre || 'Usuario'"></span>
+                <span x-show="c.autor?.rol === 'admin'"
+                  class="rounded-full bg-boton/20 border border-acento/40 px-1.5 py-0.5 text-[10px] font-semibold text-acento">
+                  Admin
+                </span>
+                <span class="text-texto-2" x-text="tiempoRelativo(c.createdAt)"></span>
+                <span x-show="c.editado" class="text-texto-2 italic">(editado)</span>
+              </div>
+
+              <!-- Texto o formulario de edición -->
+              <p x-show="editandoId !== c.id"
+                class="mt-1 text-sm text-texto whitespace-pre-line break-words"
+                x-text="c.texto"></p>
+
+              <form x-show="editandoId === c.id" @submit.prevent="guardarEdicion(c)" class="mt-2 space-y-2">
+                <label :for="'editar-com-' + c.id" class="sr-only">Editar comentario</label>
+                <textarea :id="'editar-com-' + c.id" rows="2" maxlength="1000" x-model="textoEdit"
+                  class="w-full resize-y rounded-lg border border-campo bg-fondo px-3 py-2 text-sm text-texto focus:border-acento focus:outline-none"></textarea>
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" @click="cancelarEdicion()" :disabled="guardandoEdit"
+                    class="rounded-full px-3 py-1 text-xs text-texto-2 hover:bg-fondo cursor-pointer">
+                    Cancelar
+                  </button>
+                  <button type="submit" :disabled="!textoEdit.trim() || guardandoEdit"
+                    class="rounded-full bg-boton px-3.5 py-1 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer">
+                    Guardar
+                  </button>
+                </div>
+              </form>
+
+              <!-- Acciones -->
+              <div x-show="editandoId !== c.id" class="mt-2 flex flex-wrap items-center gap-3 text-xs text-texto-2">
+                <button type="button" @click="alternarLike(c)"
+                  class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition hover:bg-fondo cursor-pointer"
+                  :class="c.meGusta ? 'text-acento font-semibold' : 'text-texto-2 hover:text-texto'"
+                  :aria-pressed="c.meGusta"
+                  :title="c.meGusta ? 'Quitar me gusta' : 'Me gusta'">
+                  <span>👍</span>
+                  <span x-show="c.cantidadLikes > 0" x-text="c.cantidadLikes"></span>
+                </button>
+
+                <button type="button" @click="abrirRespuesta(c, c)"
+                  class="rounded-full px-2 py-0.5 hover:bg-fondo hover:text-texto cursor-pointer">
+                  Responder
+                </button>
+
+                <button x-show="puedeGestionar(c)" type="button" @click="iniciarEdicion(c)"
+                  class="rounded-full px-2 py-0.5 hover:bg-fondo hover:text-texto cursor-pointer">
+                  Editar
+                </button>
+
+                <button x-show="puedeGestionar(c)" type="button" @click="pedirEliminar(c)"
+                  class="rounded-full px-2 py-0.5 text-red-400 hover:bg-red-500/10 cursor-pointer">
+                  Eliminar
+                </button>
+              </div>
+
+              <!-- Formulario inline de respuesta -->
+              <form x-show="respondiendoA === c.id" @submit.prevent="enviarRespuesta(c)" class="mt-3 flex items-start gap-2.5">
+                <div class="size-7 shrink-0 rounded-full bg-boton text-white font-bold flex items-center justify-center text-xs select-none"
+                  x-text="inicialUsuario"></div>
+                <div class="flex-1 min-w-0">
+                  <label :for="'resp-com-' + c.id" class="sr-only">Escribir respuesta</label>
+                  <textarea :id="'resp-com-' + c.id" rows="2" maxlength="1000" x-model="textoRespuesta"
+                    :placeholder="'Responder a ' + (mencionRespuesta || 'este comentario') + '...'"
+                    class="w-full resize-y rounded-lg border border-campo bg-fondo px-3 py-1.5 text-sm text-texto placeholder:text-texto-2 focus:border-acento focus:outline-none"></textarea>
+                  <div class="mt-1.5 flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-texto-2" x-text="textoRespuesta.length + '/1000'"></span>
+                    <div class="flex items-center gap-2">
+                      <button type="button" @click="cancelarRespuesta()" :disabled="enviandoRespuesta"
+                        class="rounded-full px-3 py-1 text-xs text-texto-2 hover:bg-fondo cursor-pointer">
+                        Cancelar
+                      </button>
+                      <button type="submit" :disabled="!textoRespuesta.trim() || enviandoRespuesta"
+                        class="rounded-full bg-boton px-3.5 py-1 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer">
+                        <span x-text="enviandoRespuesta ? 'Enviando...' : 'Responder'"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <!-- Toggle y lista de respuestas -->
+              <div x-show="c.respuestas && c.respuestas.length > 0" class="mt-2">
+                <button type="button" @click="alternarRespuestas(c.id)"
+                  class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-acento hover:bg-fondo cursor-pointer">
+                  <span x-text="respuestasAbiertas[c.id] ? '▲' : '▼'"></span>
+                  <span x-text="respuestasAbiertas[c.id] ? 'Ocultar respuestas' : (c.respuestas.length === 1 ? 'Ver 1 respuesta' : 'Ver ' + c.respuestas.length + ' respuestas')"></span>
+                </button>
+
+                <ul x-show="respuestasAbiertas[c.id]" class="mt-3 space-y-3 border-l border-borde pl-4">
+                  <template x-for="r in c.respuestas" :key="r.id">
+                    <li class="flex items-start gap-2.5">
+                      <div class="size-7 shrink-0 rounded-full bg-fondo border border-borde text-acento font-bold flex items-center justify-center text-xs select-none"
+                        x-text="inicialAutor(r.autor?.nombre)"></div>
+
+                      <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                          <span class="font-semibold text-texto" x-text="r.autor?.nombre || 'Usuario'"></span>
+                          <span x-show="r.autor?.rol === 'admin'"
+                            class="rounded-full bg-boton/20 border border-acento/40 px-1.5 py-0.5 text-[10px] font-semibold text-acento">
+                            Admin
+                          </span>
+                          <span class="text-texto-2" x-text="tiempoRelativo(r.createdAt)"></span>
+                          <span x-show="r.editado" class="text-texto-2 italic">(editado)</span>
+                        </div>
+
+                        <p x-show="editandoId !== r.id"
+                          class="mt-1 text-sm text-texto whitespace-pre-line break-words"
+                          x-text="r.texto"></p>
+
+                        <form x-show="editandoId === r.id" @submit.prevent="guardarEdicion(r)" class="mt-2 space-y-2">
+                          <label :for="'editar-resp-' + r.id" class="sr-only">Editar respuesta</label>
+                          <textarea :id="'editar-resp-' + r.id" rows="2" maxlength="1000" x-model="textoEdit"
+                            class="w-full resize-y rounded-lg border border-campo bg-fondo px-3 py-1.5 text-sm text-texto focus:border-acento focus:outline-none"></textarea>
+                          <div class="flex items-center justify-end gap-2">
+                            <button type="button" @click="cancelarEdicion()" :disabled="guardandoEdit"
+                              class="rounded-full px-3 py-1 text-xs text-texto-2 hover:bg-fondo cursor-pointer">
+                              Cancelar
+                            </button>
+                            <button type="submit" :disabled="!textoEdit.trim() || guardandoEdit"
+                              class="rounded-full bg-boton px-3.5 py-1 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer">
+                              Guardar
+                            </button>
+                          </div>
+                        </form>
+
+                        <div x-show="editandoId !== r.id" class="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-texto-2">
+                          <button type="button" @click="alternarLike(r)"
+                            class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition hover:bg-fondo cursor-pointer"
+                            :class="r.meGusta ? 'text-acento font-semibold' : 'text-texto-2 hover:text-texto'"
+                            :aria-pressed="r.meGusta"
+                            :title="r.meGusta ? 'Quitar me gusta' : 'Me gusta'">
+                            <span>👍</span>
+                            <span x-show="r.cantidadLikes > 0" x-text="r.cantidadLikes"></span>
+                          </button>
+
+                          <button type="button" @click="abrirRespuesta(c, r)"
+                            class="rounded-full px-2 py-0.5 hover:bg-fondo hover:text-texto cursor-pointer">
+                            Responder
+                          </button>
+
+                          <button x-show="puedeGestionar(r)" type="button" @click="iniciarEdicion(r)"
+                            class="rounded-full px-2 py-0.5 hover:bg-fondo hover:text-texto cursor-pointer">
+                            Editar
+                          </button>
+
+                          <button x-show="puedeGestionar(r)" type="button" @click="pedirEliminar(r)"
+                            class="rounded-full px-2 py-0.5 text-red-400 hover:bg-red-500/10 cursor-pointer">
+                            Eliminar
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  </template>
+                </ul>
+              </div>
+            </div>
+          </li>
+        </template>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación para eliminar comentario -->
+  <div x-show="comentarioAEliminar" x-cloak
+    @keydown.escape.window="comentarioAEliminar = null"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+    role="dialog" aria-modal="true" aria-labelledby="modal-eliminar-comentario-titulo">
+    <div @click.outside="comentarioAEliminar = null"
+      class="w-full max-w-sm rounded-2xl border border-borde bg-superficie p-6 shadow-2xl">
+      <h2 id="modal-eliminar-comentario-titulo" class="text-lg font-bold text-texto">Eliminar comentario</h2>
+      <p class="mt-2 text-sm text-texto-2">
+        ¿Seguro que deseas eliminar este comentario?
+        <span x-show="!comentarioAEliminar?.comentarioPadreId && (comentarioAEliminar?.respuestas?.length || 0) > 0">
+          También se eliminarán sus respuestas.
+        </span>
+      </p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" @click="comentarioAEliminar = null" :disabled="eliminandoComentario"
+          class="rounded-lg border border-borde bg-fondo px-4 py-2 text-xs font-medium text-texto hover:border-acento cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" @click="confirmarEliminar()" :disabled="eliminandoComentario"
+          class="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 cursor-pointer">
+          <span x-text="eliminandoComentario ? 'Eliminando...' : 'Sí, eliminar'"></span>
+        </button>
       </div>
-
-      <div x-ref="slotVideo"
-        x-show="$store.reproductor.modoVideo && cancion?.videoUrl && $store.reproductor.actual?.id === cancion?.id"
-        x-effect="($store.reproductor.modoVideo && cancion?.videoUrl && $store.reproductor.actual?.id === cancion?.id) ? $store.reproductor.montarVideo($refs.slotVideo) : $store.reproductor.desmontarVideo()"
-        class="w-full max-w-xl aspect-video rounded-xl overflow-hidden bg-black shadow-lg">
-      </div>
-    </div>
-
-    <div>
-      <h2 class="text-2xl font-extrabold text-texto" x-text="cancion?.titulo"></h2>
-      <p class="mt-1 text-base font-medium text-acento" x-text="cancion?.artista"></p>
-    </div>
-
-    <div class="grid grid-cols-2 gap-2 text-sm text-texto-2 border-t border-borde pt-4">
-      <p>Álbum: <strong class="text-texto" x-text="cancion?.album || 'N/A'"></strong></p>
-      <p>Año: <strong class="text-texto" x-text="cancion?.anio || 'N/A'"></strong></p>
-    </div>
-
-    <div class="pt-4 border-t border-borde flex flex-wrap gap-3">
-      <button type="button" @click="$store.reproductor.reproducir(cancion)"
-        class="rounded-lg bg-boton px-4 py-2 text-sm font-medium text-white hover:opacity-90 cursor-pointer">
-        Reproducir canción
-      </button>
-    </div>
-
-    <div class="pt-2">
-      <a href="#/" class="inline-flex items-center text-sm font-medium text-acento hover:underline"> Volver al inicio</a>
     </div>
   </div>
 </section>
+<!-- [IA] fin -->

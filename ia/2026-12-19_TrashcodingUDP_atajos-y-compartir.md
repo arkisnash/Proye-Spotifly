@@ -20,5 +20,3 @@ Cerrar los detalles de UX de Entrega 3 en frontend sin tocar `backend/`:
 ## Verificación
 Revisión de archivos modificados, balance de etiquetas `[IA] inicio`/`[IA] fin`, cero cambios en `backend/` y `npm run build` exitoso (`vite build`, 21 módulos transformados). Se ajustó `esElementoEditable` y el filtro de `Space` en `src/utils/controlesUi.js` para que los atajos sigan funcionando tras hacer clic en enlaces, botones (con ratón) o sliders `<input type="range">`, manteniendo protegidos los campos de texto y la navegación por teclado (`:focus-visible`).
 
-## Qué se incorporó al proyecto
-Se incorporaron atajos de teclado

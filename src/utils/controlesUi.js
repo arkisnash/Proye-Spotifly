@@ -1,16 +1,49 @@
 // [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md
 let atajosRegistrados = false;
 
+const TIPOS_INPUT_NO_EDITABLES = new Set([
+  'range',
+  'button',
+  'submit',
+  'reset',
+  'checkbox',
+  'radio',
+  'image',
+  'color',
+  'file',
+]);
+
 export function esElementoEditable(target) {
   if (!target || typeof target !== 'object') return false;
   if (target.isContentEditable) return true;
-  if (typeof target.closest === 'function') {
-    return Boolean(
-      target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]')
-    );
+  const el =
+    typeof target.closest === 'function'
+      ? target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]')
+      : target;
+  if (!el) return false;
+  if (el.isContentEditable) return true;
+  const tag = String(el.tagName || '').toUpperCase();
+  if (tag === 'INPUT') {
+    const tipo = String(el.getAttribute?.('type') || el.type || 'text').toLowerCase();
+    return !TIPOS_INPUT_NO_EDITABLES.has(tipo);
   }
+  return tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+function esControlDeslizante(target) {
+  if (!target || typeof target !== 'object') return false;
   const tag = String(target.tagName || '').toUpperCase();
-  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if (tag !== 'INPUT') return false;
+  const tipo = String(target.getAttribute?.('type') || target.type || '').toLowerCase();
+  return tipo === 'range';
+}
+
+function estaEnfocadoPorTeclado(el) {
+  try {
+    return Boolean(el?.matches?.(':focus-visible'));
+  } catch {
+    return false;
+  }
 }
 
 export function tieneModificador(evento) {
@@ -114,13 +147,15 @@ export function registrarAtajosReproductor(Alpine, { pasoSegundos = 5 } = {}) {
 
     const esEspacio = e.code === 'Space' || e.key === ' ';
     if (esEspacio) {
-      if (e.target?.closest?.('button, a, summary')) return;
+      const boton = e.target?.closest?.('button, summary');
+      if (boton && estaEnfocadoPorTeclado(boton)) return;
       e.preventDefault();
       rep.alternar();
       return;
     }
 
     if (e.key === 'ArrowLeft') {
+      if (esControlDeslizante(e.target)) return;
       e.preventDefault();
       const nuevo = Math.max(0, (rep.tiempoMostrado || 0) - pasoSegundos);
       rep.irA(nuevo);
@@ -128,6 +163,7 @@ export function registrarAtajosReproductor(Alpine, { pasoSegundos = 5 } = {}) {
     }
 
     if (e.key === 'ArrowRight') {
+      if (esControlDeslizante(e.target)) return;
       e.preventDefault();
       const dur = Number(rep.duracionMostrada || 0);
       const base = rep.tiempoMostrado || 0;

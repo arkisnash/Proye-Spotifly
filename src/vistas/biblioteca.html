@@ -53,15 +53,11 @@
     return '🌐 Pública';
   },
 
+  /* [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md */
   async copiarEnlace(p) {
-    const url = window.location.origin + window.location.pathname + '#/playlist/' + p.id;
-    try {
-      await navigator.clipboard.writeText(url);
-      $store.toast.mostrar('Enlace copiado al portapapeles');
-    } catch {
-      $store.toast.mostrar('Enlace: ' + url);
-    }
+    await this.$copiarEnlacePlaylist(p);
   },
+  /* [IA] fin */
   /* [IA] fin */
 
   async crearPlaylist() {

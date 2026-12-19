@@ -11,6 +11,9 @@
   /* [IA] fin */
   cargando: true,
   error: '',
+  /* [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md */
+  enlaceCopiado: false,
+  /* [IA] fin */
 
   async init() {
     await this.cargar();
@@ -50,16 +53,16 @@
     return '🌐 Pública';
   },
 
+  /* [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md */
   async copiarEnlace() {
     if (!this.playlist) return;
-    const url = window.location.origin + window.location.pathname + '#/playlist/' + this.playlist.id;
-    try {
-      await navigator.clipboard.writeText(url);
-      $store.toast.mostrar('Enlace copiado al portapapeles');
-    } catch {
-      $store.toast.mostrar('Enlace: ' + url);
+    const res = await this.$copiarEnlacePlaylist(this.playlist);
+    if (res?.ok) {
+      this.enlaceCopiado = true;
+      setTimeout(() => { this.enlaceCopiado = false; }, 2000);
     }
   },
+  /* [IA] fin */
   /* [IA] fin */
 
   get cancionesEnPlaylist() {
@@ -183,10 +186,13 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <!-- [IA] inicio ia/2026-12-18_arkisnash_playlists-privacidad-visibilidad.md -->
+          <!-- [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md -->
           <button type="button" x-show="playlist?.visibilidad !== 'privada'" @click="copiarEnlace()"
-            class="rounded-full border border-borde bg-fondo px-4 py-2 text-xs font-medium text-texto hover:border-acento cursor-pointer">
-            🔗 Copiar enlace
+            class="rounded-full border border-borde bg-fondo px-4 py-2 text-xs font-medium text-texto hover:border-acento cursor-pointer"
+            :title="playlist?.visibilidad === 'no_listada' ? 'Playlist no listada: cualquiera con el enlace puede verla' : 'Copiar enlace de esta playlist'">
+            <span x-text="enlaceCopiado ? '✓ Enlace copiado' : '🔗 Copiar enlace'"></span>
           </button>
+          <!-- [IA] fin -->
           <button type="button" x-show="esPropietario && !editando" @click="editando = true"
             class="rounded-full border border-borde bg-fondo px-4 py-2 text-xs font-medium text-texto hover:border-acento cursor-pointer">
             Editar datos

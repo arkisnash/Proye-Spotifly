@@ -1,4 +1,4 @@
-﻿# Registro de uso de IA
+# Registro de uso de IA
 
 | Fecha | Integrante | Herramienta | Tema | Registro |
 | --- | --- | --- | --- | --- |
@@ -17,3 +17,4 @@
 | 2026-12-18 | @arkisnash | Gemini | Privacidad y visibilidad de playlists (pública, privada, no listada) | [ver](2026-12-18_arkisnash_playlists-privacidad-visibilidad.md) |
 | 2026-12-18 | @teashe-hub | Claude | Backend base y catálogo (auth, géneros, canciones) | [ver](2026-12-18_teashe-hub_backend-base-catalogo.md) |
 | 2026-12-18 | @arkisnash | Gemini | Integración de backend, proxy Vite y reproductor con cola/bucle | [ver](2026-12-18_arkisnash_integracion-backend-reproductor.md) |
+| 2026-12-19 | @TrashcodingUDP | Gemini | Atajos de teclado del reproductor y copiar enlace con fallback | [ver](2026-12-19_TrashcodingUDP_atajos-y-compartir.md) |

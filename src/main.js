@@ -3,6 +3,9 @@ import Alpine from 'alpinejs';
 import './css/app.css';
 import { api } from './api/index.js';
 import { iniciarRouter } from './router.js';
+// [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md
+import { copiarEnlacePlaylist, registrarAtajosReproductor } from './utils/controlesUi.js';
+// [IA] fin
 
 window.Alpine = Alpine;
 
@@ -68,6 +71,10 @@ Alpine.store('reproductor', {
   tiempo: 0,
   duracion: 0,
   volumen: 0.8,
+  // [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md
+  silenciado: false,
+  volumenPrevio: 0.8,
+  // [IA] fin
 
   init() {
     this.media = document.getElementById('reproductor-medio');
@@ -368,10 +375,37 @@ Alpine.store('reproductor', {
     this.tiempo = this.media.currentTime;
   },
 
+  // [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md
   cambiarVolumen(v) {
-    this.volumen = Number(v);
-    this.media.volume = this.volumen;
+    const val = Math.max(0, Math.min(1, Number(v)));
+    this.volumen = val;
+    this.media.volume = val;
+    if (val > 0) {
+      this.volumenPrevio = val;
+      this.silenciado = false;
+      this.media.muted = false;
+    } else {
+      this.silenciado = true;
+      this.media.muted = true;
+    }
   },
+
+  alternarMute() {
+    if (this.silenciado || this.volumen === 0) {
+      const restaurar = this.volumenPrevio > 0 ? this.volumenPrevio : 0.8;
+      this.volumen = restaurar;
+      this.media.volume = restaurar;
+      this.silenciado = false;
+      this.media.muted = false;
+    } else {
+      this.volumenPrevio = this.volumen > 0 ? this.volumen : 0.8;
+      this.volumen = 0;
+      this.media.volume = 0;
+      this.silenciado = true;
+      this.media.muted = true;
+    }
+  },
+  // [IA] fin
 
   formato(seg) {
     if (!seg || isNaN(seg)) return '0:00';
@@ -384,8 +418,14 @@ Alpine.store('reproductor', {
 // [IA] fin
 
 Alpine.magic('api', () => api);
+// [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md
+Alpine.magic('copiarEnlacePlaylist', () => (playlist) => copiarEnlacePlaylist(playlist, Alpine.store('toast')));
+// [IA] fin
 Object.values(import.meta.glob('./vistas/*.js', { eager: true })).forEach((m) => m.default?.(Alpine));
 
 Alpine.start();
 iniciarRouter(Alpine);
+// [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md
+registrarAtajosReproductor(Alpine);
+// [IA] fin
 // [IA] fin

@@ -9,7 +9,9 @@
   <script type="module" src="/src/main.js"></script>
 </head>
 <body class="bg-fondo text-texto">
-<div class="flex min-h-screen" x-data="{ menu: false }" @hashchange.window="menu = false" @keydown.escape.window="$store.reproductor.cerrarPanel()">
+<!-- [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md -->
+<div class="flex min-h-screen" x-data="{ menu: false }" @hashchange.window="menu = false" @bst-cerrar-menu.window="menu = false">
+<!-- [IA] fin -->
   <!-- Menú lateral -->
   <aside x-show="$store.sesion.usuario" aria-label="Navegación principal"
     class="fixed inset-y-0 left-0 z-30 w-60 shrink-0 border-r border-borde bg-lateral p-4 transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0"
@@ -196,9 +198,16 @@
       <!-- Derecha: Volumen + flechita expandir/minimizar -->
       <div class="flex items-center justify-end gap-3 w-1/4 text-texto-2">
         <div class="hidden sm:flex items-center gap-2">
-          <span>🔊</span>
+          <!-- [IA] inicio ia/2026-12-19_TrashcodingUDP_atajos-y-compartir.md -->
+          <button type="button" @click="$store.reproductor.alternarMute()"
+            :title="$store.reproductor.silenciado || $store.reproductor.volumen === 0 ? 'Activar sonido (M)' : 'Silenciar (M)'"
+            :aria-label="$store.reproductor.silenciado || $store.reproductor.volumen === 0 ? 'Activar sonido' : 'Silenciar'"
+            class="cursor-pointer hover:text-acento transition"
+            x-text="$store.reproductor.silenciado || $store.reproductor.volumen === 0 ? '🔇' : '🔊'"></button>
+          <!-- [IA] fin -->
           <input type="range" min="0" max="1" step="0.05" :value="$store.reproductor.volumen"
             @input="$store.reproductor.cambiarVolumen($event.target.value)"
+            aria-label="Volumen"
             class="w-24 h-1.5 cursor-pointer accent-acento" />
         </div>
         <button type="button"

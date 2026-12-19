@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { Usuario } from '../models/index.js';
-import { autenticar } from '../middlewares/auth.js';
+import { autenticar } from '../middlewares/autenticar.js';
 
 const router = Router();
 const ATRIBUTOS_PUBLICOS = ['id', 'nombre', 'correo', 'rol'];

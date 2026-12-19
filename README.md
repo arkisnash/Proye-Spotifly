@@ -1,6 +1,6 @@
 # Beat Sound Track (BST)
 
-App de música (Entrega 2, CIT2008). Frontend con Vite, Alpine.js y Tailwind CSS; los datos son simulados (mocks) y se acceden solo a través de `src/api/`.
+App de música (Entrega 3, CIT2008). Frontend con Vite, Alpine.js y Tailwind CSS conectado mediante `fetch()` y JWT a un backend REST con Node.js, Express, Sequelize y SQLite.
 
 **Integrantes:**
 - Benjamín Ayala (@arkisnash)
@@ -10,38 +10,51 @@ App de música (Entrega 2, CIT2008). Frontend con Vite, Alpine.js y Tailwind CSS
 ## Requisitos y ejecución
 Node.js 20.19 o superior y navegador web moderno (Chrome, Edge o Firefox).
 
-1. `npm install`
-2. `npm run dev` y abrir la dirección que muestra la terminal (ej.: http://localhost:5173)
+### 1. Backend (`backend/`)
+1. `cd backend && npm install`
+2. `cp .env.example .env`
+3. `npm run sembrar` (crea la base SQLite y carga los datos iniciales)
+4. `npm run dev` (levanta la API en `http://localhost:3000`)
 
-## Credenciales de prueba
+### 2. Frontend (raíz del repositorio)
+1. En otra terminal en la raíz: `npm install`
+2. `cp .env.example .env`
+3. `npm run dev` y abrir la dirección que muestra la terminal (ej.: `http://localhost:5173`)
+
+## Credenciales de prueba (cargadas por `npm run sembrar`)
 - Usuario: `usuario@bst.cl` / `bst12345`
 - Administrador: `admin@bst.cl` / `admin123`
 
 ## Estructura
+- `backend/src/config/database.js`: conexión Sequelize con SQLite (`backend/database.sqlite`).
+- `backend/src/models/`: modelos `Usuario`, `Genero`, `Cancion` y `Playlist` con relaciones `1:N` y `N:M`.
+- `backend/src/seed.js`: script `npm run sembrar` que inicializa tablas y encripta claves con `bcryptjs`.
+- `backend/src/middlewares/`: validación JWT (`autenticar`), control de rol (`soloAdmin`) y manejo de errores.
+- `backend/src/routes/`: endpoints REST (`/api/auth`, `/api/canciones`, `/api/generos`, `/api/playlists`, `/api/usuarios`).
 - `src/vistas/`: una vista por archivo (`.html` y, si hace falta, un `.js` con `Alpine.data`).
-- `src/api/index.js`: capa de servicios (latencia 300-800 ms, formato `{ ok, status, data, error }`, escrituras en `localStorage`). `api.config.probabilidadFallo` fuerza errores.
-- `public/mocks/`: un JSON por recurso (`canciones.json`, `generos.json`, `playlists.json`, `usuarios.json`).
+- `src/api/index.js`: capa de servicios con `fetch()` real, formato `{ ok, status, data, error, errores }` y envío automático de `Authorization: Bearer <token>`.
 - `src/css/app.css`: paleta clara y oscura (variables).
 - `ia/`: registro del uso de IA en [ia/README.md](ia/README.md).
 
-## Endpoints simulados
-| Función | Método | Ruta equivalente | Descripción |
+## Endpoints REST
+| Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
-| `canciones.listar({busqueda})` | GET | /api/canciones | Lista canciones con búsqueda opcional |
-| `canciones.obtener(id)` | GET | /api/canciones/:id | Una canción o error 404 |
-| `canciones.crear(datos)` | POST | /api/canciones | Crea una canción en localStorage |
-| `canciones.actualizar(id, datos)` | PUT | /api/canciones/:id | Actualiza datos de una canción |
-| `canciones.eliminar(id)` | DELETE | /api/canciones/:id | Elimina una canción por id |
-| `generos.listar()` | GET | /api/generos | Lista los géneros disponibles |
-| `playlists.listar()` | GET | /api/playlists | Lista las playlists guardadas |
-| `playlists.obtener(id)` | GET | /api/playlists/:id | Obtiene una playlist o error 404 |
-| `playlists.crear(datos)` | POST | /api/playlists | Crea una playlist nueva |
-| `playlists.actualizar(id, datos)` | PUT | /api/playlists/:id | Actualiza datos de la playlist |
-| `playlists.eliminar(id)` | DELETE | /api/playlists/:id | Elimina una playlist por id |
-| `usuarios.listar()` | GET | /api/usuarios | Lista los usuarios registrados |
-| `usuarios.actualizar(id, datos)` | PUT | /api/usuarios/:id | Actualiza datos del usuario |
-| `auth.iniciarSesion({correo, clave})` | POST | /api/auth/login | Devuelve el usuario o 401 |
-| `auth.registrar({nombre, correo, clave})` | POST | /api/auth/registro | Crea usuario (201) o 409 |
+| POST | `/api/auth/registro` | Público | Crea usuario (`201`) o devuelve `409` si el correo existe |
+| POST | `/api/auth/login` | Público | Autentica credenciales y devuelve usuario + `token` JWT |
+| GET | `/api/generos` | Público | Lista los géneros disponibles |
+| GET | `/api/canciones` | Público | Lista canciones (soporta `?busqueda=` y `?generoId=`) |
+| GET | `/api/canciones/:id` | Público | Obtiene una canción o error `404` |
+| POST | `/api/canciones` | Admin (JWT) | Crea una canción en el catálogo (`201`) |
+| PUT | `/api/canciones/:id` | Admin (JWT) | Actualiza datos de una canción |
+| DELETE | `/api/canciones/:id` | Admin (JWT) | Elimina una canción por id |
+| GET | `/api/playlists` | Público | Lista las playlists con su arreglo `cancionIds` (`N:M`) |
+| GET | `/api/playlists/:id` | Público | Obtiene una playlist o error `404` |
+| POST | `/api/playlists` | Autenticado (JWT) | Crea una playlist nueva asociada al usuario (`201`) |
+| PUT | `/api/playlists/:id` | Propietario / Admin | Actualiza datos o sincroniza `cancionIds` (`N:M`) |
+| DELETE | `/api/playlists/:id` | Propietario / Admin | Elimina una playlist por id |
+| GET | `/api/usuarios` | Autenticado (JWT) | Lista los usuarios sin exponer contraseñas |
+| GET | `/api/usuarios/:id` | Autenticado (JWT) | Obtiene datos públicos de un usuario |
+| PUT | `/api/usuarios/:id` | Propietario / Admin | Actualiza nombre o rol del usuario |
 
 ## Vistas y rutas configuradas
 - `#/login` y `#/registro`: rutas públicas de acceso y registro (el router redirige a `#/login` si no hay sesión activa).

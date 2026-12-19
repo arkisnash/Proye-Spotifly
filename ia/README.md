@@ -10,3 +10,10 @@
 | 2026-11-12 | @arkisnash | Gemini | Menú contextual y playlists | [ver](2026-11-12_arkisnash_tarjetas-y-playlists.md) |
 | 2026-12-16 | @arkisnash | Gemini | Validación, reintentar y modal en Biblioteca | [ver](2026-12-16_arkisnash_biblioteca-modal-validacion.md) |
 | 2026-12-16 | @arkisnash | Gemini | Validación por campo y modal en Admin | [ver](2026-12-16_arkisnash_admin-validacion-modal.md) | 
+| 2026-12-17 | @arkisnash | Gemini | Conexión de capa API con fetch real y JWT | [ver](2026-12-17_arkisnash_api-fetch-jwt.md) |
+| 2026-12-17 | @arkisnash | Gemini | Rutas REST de Playlists con relación N:M | [ver](2026-12-17_arkisnash_playlists-usuarios-rutas.md) |
+| 2026-12-18 | @arkisnash | Gemini | Portada y contenedor de video en barra inferior (index.html) | [ver](2026-12-18_arkisnash_index-reproductor-video.md) |
+| 2026-12-18 | @arkisnash | Gemini | Reproductor unificado de video y corte de cinemáticas (src/main.js) | [ver](2026-12-18_arkisnash_main-reproductor-video.md) |
+| 2026-12-18 | @arkisnash | Gemini | Privacidad y visibilidad de playlists (pública, privada, no listada) | [ver](2026-12-18_arkisnash_playlists-privacidad-visibilidad.md) |
+| 2026-12-18 | @teashe-hub | Claude | Backend base y catálogo (auth, géneros, canciones) | [ver](2026-12-18_teashe-hub_backend-base-catalogo.md) |
+| 2026-12-18 | @arkisnash | Gemini | Integración de backend, proxy Vite y reproductor con cola/bucle | [ver](2026-12-18_arkisnash_integracion-backend-reproductor.md) |

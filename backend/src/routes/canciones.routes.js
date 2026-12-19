@@ -44,7 +44,9 @@ async function prepararDatos(cuerpo = {}) {
   } else datos.generoId = generoId;
 
   // Opcionales: si no vienen se ignoran; null o '' los deja en null
-  for (const campo of ['album', 'audioUrl']) {
+  // [IA] inicio ia/2026-12-18_arkisnash_integracion-backend-reproductor.md
+  for (const campo of ['album', 'audioUrl', 'videoUrl', 'portada']) {
+  // [IA] fin
     if (cuerpo[campo] === undefined) continue;
     if (estaVacio(cuerpo[campo])) datos[campo] = null;
     else if (typeof cuerpo[campo] === 'string') datos[campo] = cuerpo[campo].trim();
@@ -61,6 +63,18 @@ async function prepararDatos(cuerpo = {}) {
       } else datos.anio = anio;
     }
   }
+
+  // [IA] inicio ia/2026-12-18_arkisnash_integracion-backend-reproductor.md
+  for (const campo of ['inicioAudio', 'finAudio']) {
+    if (cuerpo[campo] === undefined) continue;
+    if (estaVacio(cuerpo[campo])) datos[campo] = null;
+    else {
+      const seg = aNumero(cuerpo[campo]);
+      if (!Number.isInteger(seg) || seg < 0) errores[campo] = `El campo ${campo} debe ser un entero >= 0`;
+      else datos[campo] = seg;
+    }
+  }
+  // [IA] fin
 
   if (Object.keys(errores).length > 0) {
     throw new ErrorHttp(400, 'Datos inválidos', errores);

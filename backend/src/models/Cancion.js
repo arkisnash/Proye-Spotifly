@@ -12,7 +12,11 @@ Cancion.init(
     anio: { type: DataTypes.INTEGER, allowNull: true },
     duracion: { type: DataTypes.INTEGER, allowNull: false },
     audioUrl: { type: DataTypes.STRING, allowNull: true },
-    generoId: { type: DataTypes.INTEGER, allowNull: false }, 
+    videoUrl: { type: DataTypes.STRING, allowNull: true },
+    portada: { type: DataTypes.STRING, allowNull: true },
+    inicioAudio: { type: DataTypes.INTEGER, allowNull: true },
+    finAudio: { type: DataTypes.INTEGER, allowNull: true },
+    generoId: { type: DataTypes.INTEGER, allowNull: false },
   },
   { sequelize, modelName: 'Cancion', tableName: 'Canciones' }
 );

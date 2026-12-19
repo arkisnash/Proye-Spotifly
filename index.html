@@ -1,4 +1,4 @@
-﻿<!-- [IA] inicio ia/2026-11-05_arkisnash_esqueleto-base.md -->
+<!-- [IA] inicio ia/2026-11-05_arkisnash_esqueleto-base.md -->
 <!doctype html>
 <html lang="es" class="dark">
 <head>
@@ -9,22 +9,22 @@
   <script type="module" src="/src/main.js"></script>
 </head>
 <body class="bg-fondo text-texto">
-<div class="flex min-h-screen" x-data="{ menu: false }" @hashchange.window="menu = false">
-  <!-- Menú lateral: solo con sesión iniciada; en móvil se abre con el botón de hamburguesa -->
+<div class="flex min-h-screen" x-data="{ menu: false }" @hashchange.window="menu = false" @keydown.escape.window="$store.reproductor.cerrarPanel()">
+  <!-- Menú lateral -->
   <aside x-show="$store.sesion.usuario" aria-label="Navegación principal"
     class="fixed inset-y-0 left-0 z-30 w-60 shrink-0 border-r border-borde bg-lateral p-4 transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0"
     :class="menu ? '' : '-translate-x-full'">
-    <a href="#/" class="mb-6 flex items-center gap-2 font-semibold text-acento">
+    <a href="#/" @click="$store.reproductor.cerrarPanel()" class="mb-6 flex items-center gap-2 font-semibold text-acento">
       <img src="./logo.png" alt="" class="size-8 rounded-lg" /> Beat Sound Track
     </a>
     <nav class="flex flex-col gap-1">
       <template x-for="l in [['','Inicio'],['explorar','Explorar'],['biblioteca','Biblioteca'],['perfil','Perfil'],['configuracion','Configuración']]" :key="l[0]">
-        <a :href="'#/' + l[0]" x-text="l[1]" class="rounded-lg px-3 py-2 hover:bg-superficie"
+        <a :href="'#/' + l[0]" @click="$store.reproductor.cerrarPanel()" x-text="l[1]" class="rounded-lg px-3 py-2 hover:bg-superficie"
            :class="($store.router.ruta === (l[0] || 'inicio')) && 'bg-superficie'"
            :aria-current="($store.router.ruta === (l[0] || 'inicio')) ? 'page' : null"></a>
       </template>
-      <a x-show="$store.sesion.usuario?.rol === 'admin'" href="#/admin" class="rounded-lg px-3 py-2 hover:bg-superficie">Administración</a>
-      <button @click="$store.sesion.salir()" class="rounded-lg px-3 py-2 text-left hover:bg-superficie">Cerrar sesión</button>
+      <a x-show="$store.sesion.usuario?.rol === 'admin'" href="#/admin" @click="$store.reproductor.cerrarPanel()" class="rounded-lg px-3 py-2 hover:bg-superficie">Administración</a>
+      <button @click="$store.reproductor.cerrarPanel(); $store.sesion.salir()" class="rounded-lg px-3 py-2 text-left hover:bg-superficie">Cerrar sesión</button>
     </nav>
   </aside>
 
@@ -33,7 +33,7 @@
       <button class="rounded-lg border border-campo p-2 md:hidden" aria-label="Abrir menú" :aria-expanded="menu" @click="menu = !menu">☰</button>
       <label class="sr-only" for="buscar">Buscar canciones, artistas o géneros</label>
       <input id="buscar" type="search" placeholder="Buscar canciones, artistas o géneros" x-model="$store.router.busqueda"
-        @input="if ($store.router.ruta !== 'explorar') location.hash = '#/explorar'"
+        @input="$store.reproductor.cerrarPanel(); if ($store.router.ruta !== 'explorar') location.hash = '#/explorar'"
         class="w-full max-w-xl rounded-lg border border-campo bg-superficie px-4 py-2 placeholder:text-texto-2" />
       <button class="ml-auto rounded-full border border-campo p-2" @click="$store.tema.alternar()"
         :aria-label="$store.tema.oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" x-text="$store.tema.oscuro ? '☀' : '☾'"></button>
@@ -41,16 +41,123 @@
     <main class="flex-1 pb-28" x-html="$store.router.html"></main>
   </div>
 
+  <!-- [IA] inicio ia/2026-12-18_arkisnash_index-reproductor-video.md -->
+  <!-- Panel expandible estilo YouTube Music (Solo música / Video + Cola) -->
+  <section x-show="$store.sesion.usuario && $store.reproductor.panelAbierto && $store.reproductor.actual"
+    aria-label="Reproductor expandido"
+    class="fixed inset-x-0 top-0 bottom-20 z-30 md:left-60 bg-fondo flex flex-col overflow-hidden">
+    <div class="flex items-center justify-between gap-3 border-b border-borde px-6 py-3 shrink-0">
+      <div class="flex items-center gap-2 text-sm text-texto-2">
+        <span class="font-semibold text-texto">Reproduciendo ahora</span>
+        <span>·</span>
+        <span x-text="$store.reproductor.colaOrigen"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a :href="$store.reproductor.actual ? '#/cancion/' + $store.reproductor.actual.id : '#'"
+          @click="$store.reproductor.cerrarPanel()"
+          class="rounded-lg border border-campo px-3 py-1.5 text-xs hover:bg-superficie">Ver ficha</a>
+        <button type="button" @click="$store.reproductor.cerrarPanel()"
+          class="rounded-lg border border-campo px-3 py-1.5 text-xs hover:bg-superficie cursor-pointer">▼ Minimizar</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
+      <!-- Izquierda: Selector Solo música / Video + Escenario -->
+      <div class="lg:col-span-7 flex flex-col items-center justify-center gap-4 min-h-0">
+        <div class="inline-flex rounded-full border border-campo bg-superficie p-1 text-sm">
+          <button type="button" @click="$store.reproductor.cambiarModo(false)"
+            class="rounded-full px-4 py-1.5 transition cursor-pointer"
+            :class="!$store.reproductor.viendoVideo ? 'bg-texto text-fondo font-semibold' : 'text-texto-2 hover:text-texto'">
+            Solo música
+          </button>
+          <button type="button" @click="$store.reproductor.cambiarModo(true)"
+            :disabled="!$store.reproductor.puedeVerVideo"
+            :title="$store.reproductor.puedeVerVideo ? 'Ver videoclip' : 'Esta canción solo tiene audio'"
+            class="rounded-full px-4 py-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            :class="$store.reproductor.viendoVideo ? 'bg-texto text-fondo font-semibold' : 'text-texto-2 hover:text-texto'">
+            Video
+          </button>
+        </div>
+
+        <div class="w-full max-w-3xl aspect-video rounded-2xl overflow-hidden border border-borde bg-superficie flex items-center justify-center">
+          <div id="reproductor-panel-video" x-show="$store.reproductor.viendoVideo" class="w-full h-full bg-black"></div>
+
+          <div x-show="!$store.reproductor.viendoVideo" class="flex flex-col items-center justify-center text-center p-8 gap-3">
+            <div class="size-32 rounded-2xl bg-lateral border border-borde flex items-center justify-center text-5xl text-acento shadow-inner overflow-hidden">
+              <img x-show="$store.reproductor.actual?.portada" :src="$store.reproductor.actual?.portada" :alt="$store.reproductor.actual?.titulo || ''" class="size-full object-cover" />
+              <span x-show="!$store.reproductor.actual?.portada">♪</span>
+            </div>
+            <span x-show="$store.reproductor.actual?.audioUrl && $store.reproductor.actual?.videoUrl"
+              class="rounded-full border border-campo bg-lateral px-3 py-0.5 text-xs text-acento">
+              Audio extendido
+            </span>
+          </div>
+        </div>
+
+        <div class="text-center max-w-2xl">
+          <h2 class="text-xl font-bold truncate" x-text="$store.reproductor.actual?.titulo"></h2>
+          <p class="text-sm text-texto-2 truncate">
+            <span x-text="$store.reproductor.actual?.artista"></span>
+            <template x-if="$store.reproductor.actual?.album">
+              <span> · <span x-text="$store.reproductor.actual?.album"></span></span>
+            </template>
+          </p>
+        </div>
+      </div>
+
+      <!-- Derecha: Cola (anteriores y siguientes) -->
+      <div class="lg:col-span-5 flex flex-col min-h-0 rounded-2xl border border-borde bg-lateral/60 overflow-hidden">
+        <div class="flex items-center justify-between gap-2 border-b border-borde px-4 py-3 shrink-0">
+          <div>
+            <h3 class="font-semibold text-sm">A continuación</h3>
+            <p class="text-xs text-texto-2" x-text="($store.reproductor.indiceActual + 1) + ' de ' + $store.reproductor.cola.length + ' · ' + $store.reproductor.colaOrigen"></p>
+          </div>
+          <button type="button" @click="$store.reproductor.mezclarColaActual()"
+            class="rounded-lg border border-campo bg-superficie px-3 py-1.5 text-xs hover:border-acento cursor-pointer">
+            🔀 Mezclar
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-2 space-y-1 max-h-[45vh] lg:max-h-none">
+          <template x-for="(item, idx) in $store.reproductor.cola" :key="item.id + '-' + idx">
+            <button type="button" @click="$store.reproductor.reproducirDeCola(item)"
+              class="w-full flex items-center gap-3 rounded-xl border px-3 py-2 text-left transition cursor-pointer"
+              :class="item.id === $store.reproductor.actual?.id ? 'bg-superficie border-acento' : 'border-transparent hover:bg-superficie/60'">
+              <span class="w-5 text-center text-xs shrink-0"
+                :class="item.id === $store.reproductor.actual?.id ? 'text-acento font-bold' : 'text-texto-2'"
+                x-text="item.id === $store.reproductor.actual?.id ? '▶' : (idx + 1)"></span>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate" :class="item.id === $store.reproductor.actual?.id ? 'text-acento' : 'text-texto'" x-text="item.titulo"></p>
+                <p class="text-xs text-texto-2 truncate" x-text="item.artista"></p>
+              </div>
+              <span x-show="item.videoUrl" title="Tiene videoclip" class="text-xs text-texto-2">🎬</span>
+              <span class="text-xs text-texto-2 shrink-0" x-text="$store.reproductor.formato(item.duracion)"></span>
+            </button>
+          </template>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- [IA] inicio ia/2026-11-12_arkisnash_reproductor-global.md -->
-  <footer x-show="$store.sesion.usuario" class="fixed inset-x-0 bottom-0 z-20 border-t border-borde bg-lateral px-6 py-3 text-sm text-texto md:pl-64">
+  <footer x-show="$store.sesion.usuario" class="fixed inset-x-0 bottom-0 z-40 border-t border-borde bg-lateral px-6 py-3 text-sm text-texto md:pl-64">
     <div class="flex items-center justify-between gap-4">
       <!-- Izquierda: Portada y datos de la canción -->
       <div class="flex items-center gap-3 min-w-0 w-1/4">
-        <div class="size-11 shrink-0 rounded-lg bg-superficie border border-borde flex items-center justify-center text-acento font-bold">
+        <button type="button" @click="$store.reproductor.alternarPanel()" :disabled="!$store.reproductor.actual"
+          class="size-11 shrink-0 overflow-hidden rounded-lg bg-superficie border border-borde flex items-center justify-center text-acento font-bold cursor-pointer disabled:cursor-default">
+          <img x-show="$store.reproductor.actual?.portada"
+            :src="$store.reproductor.actual?.portada"
+            :alt="$store.reproductor.actual?.titulo || ''"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+            onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
+            class="size-full object-cover" />
           <span x-text="$store.reproductor.actual ? '♪' : '–'"></span>
-        </div>
+        </button>
         <div class="min-w-0">
-          <p class="font-semibold truncate text-texto" x-text="$store.reproductor.actual?.titulo || 'Sin canción seleccionada'"></p>
+          <button type="button" @click="$store.reproductor.alternarPanel()" :disabled="!$store.reproductor.actual"
+            class="block max-w-full text-left font-semibold truncate text-texto hover:text-acento cursor-pointer disabled:cursor-default"
+            x-text="$store.reproductor.actual?.titulo || 'Sin canción seleccionada'"></button>
           <p class="text-xs text-texto-2 truncate" x-text="$store.reproductor.actual?.artista || 'Elige una pista para reproducir'"></p>
         </div>
       </div>
@@ -58,33 +165,55 @@
       <!-- Centro: Controles y barra de progreso -->
       <div class="flex flex-col items-center flex-1 max-w-xl">
         <div class="flex items-center gap-5 mb-1">
-          <button type="button" @click="$store.reproductor.irA(0)" class="text-texto-2 hover:text-texto" title="Reiniciar">⏮</button>
+          <button type="button" @click="$store.reproductor.anterior()" :disabled="!$store.reproductor.actual" class="text-texto-2 hover:text-texto disabled:opacity-40 cursor-pointer" title="Anterior">⏮</button>
           <button type="button" @click="$store.reproductor.alternar()"
             :disabled="!$store.reproductor.actual"
-            class="size-9 rounded-full bg-texto text-fondo flex items-center justify-center font-bold disabled:opacity-40 hover:scale-105 transition">
+            class="size-9 rounded-full bg-texto text-fondo flex items-center justify-center font-bold disabled:opacity-40 hover:scale-105 transition cursor-pointer">
             <span x-text="$store.reproductor.sonando ? '⏸' : '▶'"></span>
           </button>
-          <button type="button" @click="$store.reproductor.irA($store.reproductor.duracion)" class="text-texto-2 hover:text-texto" title="Final">⏭</button>
+          <button type="button" @click="$store.reproductor.siguiente()" :disabled="!$store.reproductor.actual" class="text-texto-2 hover:text-texto disabled:opacity-40 cursor-pointer" title="Siguiente">⏭</button>
+          <button type="button" @click="$store.reproductor.cambiarRepeticion()"
+            :disabled="!$store.reproductor.actual"
+            :title="$store.reproductor.tituloRepeticion"
+            :aria-label="$store.reproductor.tituloRepeticion"
+            class="px-2 py-0.5 rounded-full border text-sm transition disabled:opacity-40 cursor-pointer"
+            :class="$store.reproductor.repetir === 'off'
+              ? 'border-transparent opacity-50 hover:opacity-100'
+              : 'border-acento bg-superficie text-acento shadow-sm'">
+            <span x-text="$store.reproductor.repetir === 'cancion' ? '🔂' : '🔁'"></span>
+          </button>
         </div>
         <div class="flex items-center gap-2 w-full text-xs text-texto-2">
-          <span class="w-8 text-right" x-text="$store.reproductor.formato($store.reproductor.tiempo)"></span>
-          <input type="range" min="0" :max="$store.reproductor.duracion || 100" :value="$store.reproductor.tiempo"
+          <span class="w-8 text-right" x-text="$store.reproductor.formato($store.reproductor.tiempoMostrado)"></span>
+          <input type="range" min="0" :max="$store.reproductor.duracionMostrada || 100" :value="$store.reproductor.tiempoMostrado"
             @input="$store.reproductor.irA($event.target.value)"
             :disabled="!$store.reproductor.actual"
             class="h-1.5 flex-1 cursor-pointer accent-acento" />
-          <span class="w-8" x-text="$store.reproductor.formato($store.reproductor.duracion)"></span>
+          <span class="w-8" x-text="$store.reproductor.formato($store.reproductor.duracionMostrada)"></span>
         </div>
       </div>
 
-      <!-- Derecha: Volumen -->
-      <div class="hidden sm:flex items-center justify-end gap-2 w-1/4 text-texto-2">
-        <span>🔊</span>
-        <input type="range" min="0" max="1" step="0.05" :value="$store.reproductor.volumen"
-          @input="$store.reproductor.cambiarVolumen($event.target.value)"
-          class="w-24 h-1.5 cursor-pointer accent-acento" />
+      <!-- Derecha: Volumen + flechita expandir/minimizar -->
+      <div class="flex items-center justify-end gap-3 w-1/4 text-texto-2">
+        <div class="hidden sm:flex items-center gap-2">
+          <span>🔊</span>
+          <input type="range" min="0" max="1" step="0.05" :value="$store.reproductor.volumen"
+            @input="$store.reproductor.cambiarVolumen($event.target.value)"
+            class="w-24 h-1.5 cursor-pointer accent-acento" />
+        </div>
+        <button type="button"
+          @click="$store.reproductor.alternarPanel()"
+          :disabled="!$store.reproductor.actual"
+          :title="$store.reproductor.panelAbierto ? 'Minimizar reproductor' : 'Expandir reproductor'"
+          :aria-label="$store.reproductor.panelAbierto ? 'Minimizar reproductor' : 'Expandir reproductor'"
+          class="size-9 rounded-lg border border-campo bg-superficie flex items-center justify-center text-texto hover:border-acento hover:text-acento disabled:opacity-40 transition cursor-pointer">
+          <span class="inline-block transition-transform duration-200"
+            :class="$store.reproductor.panelAbierto ? 'rotate-180' : ''">▲</span>
+        </button>
       </div>
     </div>
   </footer>
+  <!-- [IA] fin -->
   <!-- [IA] fin -->
 
   <div class="fixed right-4 top-4 z-50 flex flex-col gap-2" role="status" aria-live="polite">
@@ -93,6 +222,12 @@
     </template>
   </div>
 </div>
+
+<!-- [IA] inicio ia/2026-12-18_arkisnash_index-reproductor-video.md -->
+<div id="reproductor-oculto" class="hidden">
+  <video id="reproductor-medio" playsinline class="w-full h-full object-contain bg-black rounded-xl"></video>
+</div>
+<!-- [IA] fin -->
 </body>
 </html>
 <!-- [IA] fin -->

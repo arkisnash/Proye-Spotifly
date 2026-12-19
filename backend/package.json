@@ -5,8 +5,8 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "dev": "node src/server.js",
-    "start": "node src/server.js",
+    "dev": "node src/index.js",
+    "start": "node --watch src/index.js",
     "sembrar": "node src/seed.js"
   },
   "dependencies": {

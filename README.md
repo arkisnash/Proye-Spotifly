@@ -8,18 +8,21 @@ App de música (Entrega 3, CIT2008). Frontend con Vite, Alpine.js y Tailwind CSS
 - Sebastián Pino (@TrashcodingUDP)
 
 ## Requisitos y ejecución
+
 Node.js 20.19 o superior y navegador web moderno (Chrome, Edge o Firefox).
 
 ### 1. Backend (`backend/`)
 1. `cd backend && npm install`
-2. `cp .env.example .env`
+2. `cp .env.example .env` y define `JWT_SECRET` (si falta, el servidor no arranca)
 3. `npm run sembrar` (crea la base SQLite y carga los datos iniciales)
-4. `npm run dev` (levanta la API en `http://localhost:3000`)
+4. `npm run dev` (levanta la API en `http://localhost:3000`; desde la raíz también sirve `npm --prefix backend run dev`)
 
 ### 2. Frontend (raíz del repositorio)
 1. En otra terminal en la raíz: `npm install`
-2. `cp .env.example .env`
-3. `npm run dev` y abrir la dirección que muestra la terminal (ej.: `http://localhost:5173`)
+2. `npm run dev` y abre la dirección que muestra la terminal (ej.: `http://localhost:5173`)
+
+### En GitHub Codespaces
+- Revisa la pestaña **Puertos** para abrir la URL reenviada del frontend y confirma que el puerto del backend esté activo y accesible.
 
 ## Credenciales de prueba (cargadas por `npm run sembrar`)
 - Usuario: `usuario@bst.cl` / `bst12345`

@@ -15,3 +15,5 @@
 | 2026-12-18 | @arkisnash | Gemini | Portada y contenedor de video en barra inferior (index.html) | [ver](2026-12-18_arkisnash_index-reproductor-video.md) |
 | 2026-12-18 | @arkisnash | Gemini | Reproductor unificado de video y corte de cinemáticas (src/main.js) | [ver](2026-12-18_arkisnash_main-reproductor-video.md) |
 | 2026-12-18 | @arkisnash | Gemini | Privacidad y visibilidad de playlists (pública, privada, no listada) | [ver](2026-12-18_arkisnash_playlists-privacidad-visibilidad.md) |
+| 2026-12-18 | @teashe-hub | Claude | Backend base y catálogo (auth, géneros, canciones) | [ver](2026-12-18_teashe-hub_backend-base-catalogo.md) |
+| 2026-12-18 | @arkisnash | Gemini | Integración de backend, proxy Vite y reproductor con cola/bucle | [ver](2026-12-18_arkisnash_integracion-backend-reproductor.md) |

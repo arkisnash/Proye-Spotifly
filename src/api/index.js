@@ -1,7 +1,7 @@
 ﻿// [IA] inicio ia/2026-12-17_arkisnash_api-fetch-jwt.md
 // Capa de servicios: ÚNICO lugar que accede al backend REST.
 // Todas las funciones devuelven una Promesa con { ok, status, data, error, errores }.
-const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
+const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 const SESION_KEY = 'bst:sesion';
 
 function obtenerToken() {
@@ -15,7 +15,7 @@ function obtenerToken() {
 
 async function solicitar(ruta, opciones = {}) {
   const { params, body, headers = {}, ...resto } = opciones;
-  const url = new URL(`${BASE_URL}${ruta}`);
+  const url = new URL(`${BASE_URL}${ruta}`, window.location.origin);
 
   if (params && typeof params === 'object') {
     Object.entries(params).forEach(([k, v]) => {
